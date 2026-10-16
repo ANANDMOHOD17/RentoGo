@@ -1,0 +1,25 @@
+{
+  "name": "rentogo-platform",
+  "version": "1.0.0",
+  "description": "Rentogo: Full-Stack Rental Discovery Platform for Maharashtra, India",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server test"
+  },
+  "keywords": [
+    "rentogo",
+    "real-estate",
+    "rental-discovery",
+    "leaflet",
+    "maharashtra",
+    "react",
+    "express",
+    "mongodb"
+  ],
+  "author": "Rentogo Team",
+  "license": "UNLICENSED"
+}

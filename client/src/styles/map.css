@@ -1,0 +1,237 @@
+/* Split Discovery Layout */
+.discovery-layout {
+  display: flex;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  position: relative;
+}
+
+.results-panel {
+  flex: 1 1 55%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.map-panel {
+  flex: 1 1 45%;
+  height: 100%;
+  position: relative;
+  background-color: var(--bg-secondary);
+  border-left: 1px solid var(--border-subtle);
+  transition: flex 0.3s ease;
+}
+
+.map-panel.collapsed {
+  display: none;
+}
+
+.results-panel.expanded {
+  flex: 1 1 100%;
+}
+
+@media (max-width: 900px) {
+  .discovery-layout {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 72px);
+  }
+
+  .results-panel {
+    height: auto;
+    overflow-y: visible;
+    padding: 1rem;
+  }
+
+  .map-panel {
+    height: 70vh;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* Mobile Map/List toggle views */
+  .view-mode-list .map-panel {
+    display: none;
+  }
+  .view-mode-map .results-panel {
+    display: none;
+  }
+  .view-mode-map .map-panel {
+    display: block;
+    height: calc(100vh - 130px);
+  }
+}
+
+/* Map Container */
+.map-container {
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+
+/* Search This Area Floating Action Button */
+.search-area-btn {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.search-area-btn:hover {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-hover);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* Reset to search location button */
+.reset-map-btn {
+  position: absolute;
+  bottom: 24px;
+  right: 16px;
+  z-index: 1000;
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.reset-map-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+/* Custom Marker: Price Pill */
+.rentogo-marker-pill {
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--primary);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rentogo-marker-pill:hover,
+.rentogo-marker-pill.active {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  transform: scale(1.12);
+  z-index: 1000 !important;
+  box-shadow: 0 6px 14px rgba(15, 118, 110, 0.4);
+}
+
+/* Leaflet Popup Customization */
+.leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  line-height: 1.4;
+  width: 240px !important;
+}
+
+.leaflet-popup-tip {
+  background-color: var(--surface-card);
+}
+
+.map-popup-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-popup-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  background-color: var(--bg-secondary);
+}
+
+.map-popup-body {
+  padding: 0.75rem;
+}
+
+.map-popup-price {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.2rem;
+}
+
+.map-popup-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.3rem;
+}
+
+.map-popup-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.map-popup-link {
+  display: block;
+  text-align: center;
+  padding: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+
+.map-popup-link:hover {
+  background-color: var(--primary);
+  color: #FFFFFF;
+}
