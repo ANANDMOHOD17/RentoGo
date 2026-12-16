@@ -120,7 +120,7 @@
 .quad-more-overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(18, 59, 80, 0.72);
+  background-color: rgba(101, 29, 50, 0.72);
   color: #FFFFFF;
   display: flex;
   align-items: center;
@@ -152,25 +152,25 @@
 }
 
 .detail-property-title {
-  font-family: var(--font-sans);
-  font-size: clamp(24px, 3vw, 32px);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.2vw, 36px);
   font-weight: 700;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  color: var(--brand);
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
 }
 
 .detail-price-numeral-row {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .detail-main-price {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--brand);
 }
 
 .detail-main-period {
@@ -220,10 +220,10 @@
 }
 
 .detail-section-title {
-  font-family: var(--font-sans);
-  font-size: 18px;
+  font-family: var(--font-serif);
+  font-size: 21px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--brand);
   margin-bottom: 16px;
 }
 
@@ -1443,7 +1443,7 @@
   color: var(--text-primary);
 }
 
-/* Auth Page Styles (Premium Teal & Warm White) */
+/* Auth Page Styles (Luxury Burgundy & Champagne) */
 .auth-page-root {
   min-height: calc(100vh - 88px);
   display: flex;
@@ -1451,8 +1451,8 @@
   justify-content: center;
   padding: 3rem 1.5rem;
   background:
-    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(18, 59, 80, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 12% 18%, rgba(217, 183, 126, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(101, 29, 50, 0.09) 0%, transparent 45%),
     var(--bg);
 }
 
@@ -1461,7 +1461,7 @@
   max-width: 490px;
   padding: 2.5rem;
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(217, 183, 126, 0.55);
   border-radius: 22px;
   box-shadow: var(--shadow-lg);
 }
@@ -1477,8 +1477,8 @@
 }
 
 .auth-form .form-group input:focus {
-  border-color: var(--sky-accent);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  border-color: var(--champagne-accent);
+  box-shadow: 0 0 0 3px rgba(217, 183, 126, 0.24);
 }
 
 @media (max-width: 480px) {
@@ -1493,8 +1493,10 @@
 }
 
 .auth-title {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--brand);
   margin-bottom: 0.4rem;
 }
 
@@ -2446,10 +2448,10 @@
 }
 
 .unlock-section-title {
-  font-family: var(--font-sans);
-  font-size: 21px;
+  font-family: var(--font-serif);
+  font-size: 23px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--brand);
   margin-bottom: 6px;
 }
 
@@ -2654,8 +2656,8 @@
 .auth-modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 22, 19, 0.65);
-  backdrop-filter: blur(4px);
+  background-color: rgba(22, 13, 17, 0.68);
+  backdrop-filter: blur(5px);
   z-index: 2500;
   display: flex;
   align-items: center;
@@ -2720,10 +2722,10 @@
 }
 
 .auth-modal-title {
-  font-family: var(--font-sans);
-  font-size: 21px;
+  font-family: var(--font-serif);
+  font-size: 23px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--brand);
   margin-bottom: 6px;
 }
 

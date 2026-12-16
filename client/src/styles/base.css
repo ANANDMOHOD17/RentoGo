@@ -64,9 +64,9 @@ button {
   background: none;
 }
 
-/* Accessible Sky-Blue Focus Ring */
+/* Accessible Champagne Focus Ring */
 :focus-visible {
-  outline: 2px solid var(--sky-accent);
+  outline: 2px solid var(--champagne-accent);
   outline-offset: 2px;
 }
 
@@ -135,7 +135,7 @@ input::placeholder, textarea::placeholder {
   }
 }
 
-/* Buttons (Teal & Sky-Blue Premium System) */
+/* Buttons (Burgundy & Champagne Luxury System) */
 .btn {
   display: inline-flex;
   align-items: center;

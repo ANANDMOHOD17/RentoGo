@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RENTOGO DESIGN SYSTEM: Premium Teal Blue & Warm White
+   RENTOGO DESIGN SYSTEM: Luxury Burgundy + Champagne
    Home Page Styles (home.css)
    ========================================================================== */
 
@@ -10,7 +10,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   1. IMMERSIVE ARCHITECTURAL HERO + FLOATING SEARCH PANEL
+   1. LUXURY ARCHITECTURAL HERO + GLASSMORPHISM FLOATING SEARCH PANEL
    -------------------------------------------------------------------------- */
 @keyframes heroKenBurns {
   0% {
@@ -43,13 +43,14 @@
   position: relative;
   border-radius: 28px;
   overflow: hidden;
-  min-height: 580px;
+  min-height: 600px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 56px 48px 36px;
-  background-color: #123B50;
-  box-shadow: 0 24px 60px rgba(18, 59, 80, 0.22);
+  padding: 58px 48px 36px;
+  background-color: #651D32;
+  border: 1px solid rgba(217, 183, 126, 0.35);
+  box-shadow: 0 24px 64px rgba(101, 29, 50, 0.24);
 }
 
 .hero-bg-media {
@@ -64,7 +65,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  animation: heroKenBurns 26s ease-in-out infinite;
+  animation: heroKenBurns 28s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -73,17 +74,17 @@
   inset: 0;
   background: linear-gradient(
     115deg,
-    rgba(18, 59, 80, 0.94) 0%,
-    rgba(18, 59, 80, 0.80) 48%,
-    rgba(32, 91, 117, 0.52) 100%
+    rgba(67, 18, 32, 0.92) 0%,
+    rgba(101, 29, 50, 0.80) 48%,
+    rgba(132, 44, 70, 0.48) 100%
   );
 }
 
 .hero-foreground-content {
   position: relative;
   z-index: 2;
-  max-width: 680px;
-  padding-top: 12px;
+  max-width: 720px;
+  padding-top: 8px;
   padding-bottom: 36px;
   animation: heroTextReveal 620ms var(--ease) both;
 }
@@ -92,39 +93,44 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: var(--radius-pill);
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  color: #E0F2FE;
-  font-size: 12.5px;
+  background: rgba(217, 183, 126, 0.16);
+  border: 1px solid rgba(217, 183, 126, 0.5);
+  color: #FAF7F2;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 20px;
   backdrop-filter: blur(8px);
 }
 
 .hero-eyebrow-pill svg {
-  color: #38BDF8;
+  color: #D9B77E;
 }
 
 .hero-main-title {
-  font-family: var(--font-sans);
-  font-size: clamp(34px, 4.6vw, 56px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4.8vw, 58px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: #FFFFFF;
   margin-bottom: 18px;
 }
 
+.hero-champagne-accent {
+  color: #D9B77E;
+  font-style: italic;
+}
+
 .hero-main-subtitle {
-  font-size: clamp(15.5px, 1.4vw, 18px);
-  line-height: 1.6;
-  color: rgba(242, 247, 250, 0.88);
+  font-size: clamp(15.5px, 1.4vw, 17.5px);
+  line-height: 1.65;
+  color: rgba(250, 247, 242, 0.9);
   margin-bottom: 28px;
-  max-width: 590px;
+  max-width: 600px;
 }
 
 .hero-cta-row {
@@ -135,33 +141,34 @@
 }
 
 .hero-btn-primary {
-  background-color: #38BDF8;
-  color: #0B1620;
-  border: 1px solid #38BDF8;
-  padding: 12px 24px;
+  background-color: #D9B77E;
+  color: #30252A;
+  border: 1px solid #D9B77E;
+  padding: 12px 26px;
   border-radius: var(--radius-pill);
-  font-weight: 700;
-  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(217, 183, 126, 0.32);
 }
 
 .hero-btn-primary:hover {
-  background-color: #7DD3FC;
-  border-color: #7DD3FC;
+  background-color: #E5C896;
+  border-color: #E5C896;
   transform: translateY(-2px);
 }
 
 .hero-btn-glass {
   background: rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  padding: 12px 24px;
+  border: 1px solid rgba(217, 183, 126, 0.52);
+  padding: 12px 26px;
   border-radius: var(--radius-pill);
+  font-weight: 600;
   backdrop-filter: blur(10px);
 }
 
 .hero-btn-glass:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: #FFFFFF;
+  background: rgba(217, 183, 126, 0.22);
+  border-color: #D9B77E;
   transform: translateY(-2px);
 }
 
@@ -176,7 +183,7 @@
 @media (max-width: 960px) {
   .hero-immersive-frame {
     padding: 36px 24px 28px;
-    min-height: 520px;
+    min-height: 540px;
     border-radius: 22px;
   }
 }
@@ -205,7 +212,7 @@
    2. GENERIC SECTION STYLES
    -------------------------------------------------------------------------- */
 .home-section {
-  padding: 48px 0;
+  padding: 50px 0;
 }
 
 .section-header-row {
@@ -225,29 +232,29 @@
   display: inline-block;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--secondary-teal);
+  color: var(--burgundy-secondary);
   margin-bottom: 6px;
 }
 
 [data-theme='dark'] .section-eyebrow {
-  color: var(--sky-accent);
+  color: var(--champagne-accent);
 }
 
 .section-heading {
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 2.5vw, 28px);
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: -0.025em;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 2.7vw, 32px);
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: -0.015em;
 }
 
 .section-link-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--brand);
   transition: gap var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
@@ -295,7 +302,7 @@
 .category-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
-  border-color: var(--sky-accent);
+  border-color: var(--champagne-accent);
 }
 
 .category-icon-bubble {
@@ -303,6 +310,7 @@
   height: 52px;
   border-radius: 14px;
   background-color: var(--brand-soft);
+  border: 1px solid rgba(217, 183, 126, 0.45);
   color: var(--brand);
   display: flex;
   align-items: center;
@@ -313,12 +321,12 @@
 
 .category-card:hover .category-icon-bubble {
   background-color: var(--brand);
-  color: var(--brand-ink);
+  color: var(--champagne-accent);
 }
 
 .category-title {
-  font-family: var(--font-sans);
-  font-size: 16px;
+  font-family: var(--font-serif);
+  font-size: 17px;
   font-weight: 700;
   color: var(--ink);
   margin-bottom: 2px;
@@ -373,9 +381,10 @@
 
 .location-photo-card {
   position: relative;
-  height: 230px;
+  height: 235px;
   border-radius: var(--radius-card);
   overflow: hidden;
+  border: 1px solid rgba(217, 183, 126, 0.35);
   box-shadow: var(--shadow-sm);
   display: block;
   text-decoration: none;
@@ -403,8 +412,8 @@
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(18, 59, 80, 0.9) 0%,
-    rgba(18, 59, 80, 0.28) 58%,
+    rgba(67, 18, 32, 0.92) 0%,
+    rgba(101, 29, 50, 0.30) 58%,
     transparent 100%
   );
   display: flex;
@@ -415,8 +424,8 @@
 }
 
 .location-card-name {
-  font-family: var(--font-sans);
-  font-size: 19px;
+  font-family: var(--font-serif);
+  font-size: 20px;
   font-weight: 700;
   color: #FFFFFF;
   margin-bottom: 3px;
@@ -424,7 +433,7 @@
 
 .location-card-count {
   font-size: 12.5px;
-  color: #BAE6FD;
+  color: #D9B77E;
   font-weight: 500;
 }
 
@@ -461,7 +470,7 @@
 .why-feature-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
-  border-color: var(--sky-accent);
+  border-color: var(--champagne-accent);
 }
 
 .why-icon-circle {
@@ -469,6 +478,7 @@
   height: 46px;
   border-radius: 14px;
   background-color: var(--brand-soft);
+  border: 1px solid rgba(217, 183, 126, 0.5);
   color: var(--brand);
   display: flex;
   align-items: center;
@@ -477,8 +487,8 @@
 }
 
 .why-card-title {
-  font-family: var(--font-sans);
-  font-size: 16.5px;
+  font-family: var(--font-serif);
+  font-size: 17.5px;
   font-weight: 700;
   color: var(--ink);
   margin-bottom: 8px;
@@ -491,7 +501,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   7. HOW IT WORKS (3 Numbered Steps with Teal Circle Badge)
+   7. HOW IT WORKS (3 Numbered Steps with Burgundy + Champagne Badge)
    -------------------------------------------------------------------------- */
 .section-how-it-works {
   background-color: var(--surface-2);
@@ -528,27 +538,29 @@
 .how-work-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
-  border-color: var(--sky-accent);
+  border-color: var(--champagne-accent);
 }
 
 .step-number-circle {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background-color: var(--brand);
-  color: var(--brand-ink);
-  font-size: 16px;
+  background-color: #651D32;
+  color: #D9B77E;
+  border: 1.5px solid #D9B77E;
+  font-family: var(--font-serif);
+  font-size: 17px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(18, 59, 80, 0.25);
+  box-shadow: 0 4px 14px rgba(101, 29, 50, 0.25);
 }
 
 .step-card-title {
-  font-family: var(--font-sans);
-  font-size: 18px;
+  font-family: var(--font-serif);
+  font-size: 19px;
   font-weight: 700;
   color: var(--ink);
   margin-bottom: 8px;
@@ -561,25 +573,26 @@
 }
 
 /* --------------------------------------------------------------------------
-   8. ARE YOU A PROPERTY OWNER? (Deep Teal Architectural Banner)
+   8. ARE YOU A PROPERTY OWNER? (Deep Burgundy Luxury Banner)
    -------------------------------------------------------------------------- */
 .owner-banner-section {
   padding: 52px 0 24px;
 }
 
-.owner-banner-teal-card {
-  background: linear-gradient(125deg, #123B50 0%, #205B75 100%);
+.owner-banner-luxury-card {
+  background: linear-gradient(125deg, #651D32 0%, #842C46 100%);
   border-radius: 24px;
+  border: 1px solid rgba(217, 183, 126, 0.4);
   overflow: hidden;
   display: grid;
   grid-template-columns: 380px 1fr;
   align-items: center;
-  box-shadow: 0 18px 44px rgba(18, 59, 80, 0.22);
+  box-shadow: 0 18px 46px rgba(101, 29, 50, 0.24);
   color: #FFFFFF;
 }
 
 @media (max-width: 860px) {
-  .owner-banner-teal-card {
+  .owner-banner-luxury-card {
     grid-template-columns: 1fr;
   }
 }
@@ -611,15 +624,15 @@
   display: inline-block;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #38BDF8;
+  letter-spacing: 0.1em;
+  color: #D9B77E;
   margin-bottom: 8px;
 }
 
 .owner-banner-title {
-  font-family: var(--font-sans);
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
   color: #FFFFFF;
   margin-bottom: 12px;
   line-height: 1.2;
@@ -627,8 +640,9 @@
 
 .owner-banner-desc {
   font-size: 16px;
-  color: #E0F2FE;
-  line-height: 1.55;
+  color: #FAF7F2;
+  opacity: 0.9;
+  line-height: 1.6;
   margin-bottom: 28px;
   max-width: 520px;
 }
@@ -637,19 +651,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #FFFFFF;
-  color: #123B50;
+  background-color: #D9B77E;
+  color: #30252A;
   font-size: 15px;
-  font-weight: 700;
-  padding: 12px 26px;
+  font-weight: 600;
+  padding: 12px 28px;
   border-radius: var(--radius-pill);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
   text-decoration: none;
   transition: all var(--duration-fast) var(--ease);
 }
 
 .btn-owner-white:hover {
-  background-color: #E0F2FE;
+  background-color: #FAF7F2;
+  color: #651D32;
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }

@@ -199,7 +199,7 @@ export const PropertyDetail = () => {
 
     const icon = L.divIcon({
       className: 'rentogo-mini-map-pin',
-      html: `<div style="background-color:#123B50; color:#FFFFFF; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(18,59,80,0.35); border:2.5px solid #38BDF8;">📍</div>`,
+      html: `<div style="background-color:#651D32; color:#FFFFFF; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(101,29,50,0.35); border:2.5px solid #D9B77E;">📍</div>`,
       iconSize: [34, 34],
       iconAnchor: [17, 34]
     });
@@ -373,7 +373,7 @@ export const PropertyDetail = () => {
                 <Heart
                   size={18}
                   fill={favorited ? '#DC2626' : 'none'}
-                  stroke={favorited ? '#DC2626' : '#172B3A'}
+                  stroke={favorited ? '#DC2626' : '#30252A'}
                   strokeWidth={1.8}
                 />
               </button>
@@ -383,7 +383,7 @@ export const PropertyDetail = () => {
                 onClick={handleShare}
                 aria-label="Share property link"
               >
-                {copied ? <Check size={18} color="#123B50" /> : <Share2 size={18} color="#172B3A" />}
+                {copied ? <Check size={18} color="#651D32" /> : <Share2 size={18} color="#30252A" />}
               </button>
             </div>
           </div>

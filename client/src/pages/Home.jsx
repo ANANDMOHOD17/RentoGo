@@ -156,8 +156,8 @@ export const Home = () => {
             {/* Architectural Background Image with subtle slow motion */}
             <div className="hero-bg-media" aria-hidden="true">
               <img
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85"
-                alt="Modern luxury residential architecture"
+                src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1800&q=85"
+                alt="Luxury modern residential villa architecture"
                 className="hero-bg-photo"
               />
               <div className="hero-gradient-overlay" />
@@ -167,15 +167,15 @@ export const Home = () => {
             <div className="hero-foreground-content">
               <div className="hero-eyebrow-pill">
                 <Sparkles size={14} aria-hidden="true" />
-                <span>Curated Rental Homes Across Maharashtra</span>
+                <span>Curated Luxury &amp; Rental Residences</span>
               </div>
 
               <h1 className="hero-main-title">
-                Find Your Perfect Place to Call Home.
+                Discover a Home That <span className="hero-champagne-accent">Defines Your Lifestyle.</span>
               </h1>
 
               <p className="hero-main-subtitle">
-                Discover exceptional rental homes, apartments and properties that match your lifestyle and budget. Find your next home with RentoGo.
+                Explore exceptional homes, elegant apartments, and premium rental properties. Find a place that perfectly matches your lifestyle with RentoGo.
               </p>
 
               <div className="hero-cta-row">
@@ -359,7 +359,7 @@ export const Home = () => {
       {/* 7. PROPERTY OWNER CTA BANNER */}
       <section className="owner-banner-section reveal-section">
         <div className="container">
-          <div className="owner-banner-teal-card">
+          <div className="owner-banner-luxury-card">
             <div className="owner-banner-photo-col">
               <img
                 src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80"

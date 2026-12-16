@@ -69,7 +69,7 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
           <Heart
             size={16}
             fill={favorited ? '#DC2626' : 'none'}
-            stroke={favorited ? '#DC2626' : '#172B3A'}
+            stroke={favorited ? '#DC2626' : '#30252A'}
             strokeWidth={1.8}
           />
         </button>

@@ -152,7 +152,7 @@
   color: #FFFFFF;
   transform: scale(1.12);
   z-index: 1000 !important;
-  box-shadow: 0 6px 14px rgba(18, 59, 80, 0.36);
+  box-shadow: 0 6px 14px rgba(101, 29, 50, 0.36);
 }
 
 /* Leaflet Popup Customization */
