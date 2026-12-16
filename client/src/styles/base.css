@@ -14,6 +14,7 @@ html {
   color: var(--ink);
   background-color: var(--bg);
   line-height: 1.6;
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -24,6 +25,7 @@ body {
   flex-direction: column;
   background-color: var(--bg);
   color: var(--ink);
+  overflow-x: hidden;
   transition: background-color var(--duration-normal) var(--ease), color var(--duration-normal) var(--ease);
 }
 
@@ -62,10 +64,38 @@ button {
   background: none;
 }
 
-/* Accessible 2px Teal Focus Ring */
+/* Accessible Sky-Blue Focus Ring */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--sky-accent);
   outline-offset: 2px;
+}
+
+/* Smooth page enter & scroll reveal animations */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.main-content {
+  flex: 1;
+  animation: pageFadeIn 320ms var(--ease) both;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Standard Inputs & Selects */
@@ -105,11 +135,7 @@ input::placeholder, textarea::placeholder {
   }
 }
 
-.main-content {
-  flex: 1;
-}
-
-/* Buttons (Paper & Ink aesthetic) */
+/* Buttons (Teal & Sky-Blue Premium System) */
 .btn {
   display: inline-flex;
   align-items: center;

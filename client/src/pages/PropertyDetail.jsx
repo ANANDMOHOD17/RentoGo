@@ -42,6 +42,7 @@ import { formatCurrency, formatDate } from '../utils/formatters.js';
 import { useFavorites } from '../context/FavoritesContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthPromptModal from '../components/AuthPromptModal.jsx';
+import { fallbackProperties, toGuestFallbackProperty } from '../utils/fallbackProperties.js';
 
 // Default curated gallery photos if listing has only 1 or 2 images
 const fallbackGallery = [
@@ -146,44 +147,12 @@ export const PropertyDetail = () => {
       } catch (err) {
         if (!isMounted) return;
         if (id.startsWith('ref-')) {
-          const baseFallback = {
-            _id: id,
-            title: 'Modern 2BHK Apartment',
-            propertyType: 'apartment',
-            locality: 'Downtown',
-            city: 'New York',
-            state: 'NY',
-            rent: 1200,
-            bedrooms: 2,
-            bathrooms: 2,
-            area: 1100,
-            areaUnit: 'sqft',
-            furnishing: 'furnished',
-            verification: 'verified',
-            status: 'approved',
-            featured: true,
-            source: 'owner_submitted',
-            images: fallbackGallery.map((url, i) => ({ url, alt: `Photo ${i + 1}` })),
-            isRestricted: !isAuthenticated
-          };
-
-          if (isAuthenticated) {
-            setProperty({
-              ...baseFallback,
-              description:
-                'This modern 2BHK apartment is located in the heart of downtown, offering spacious living with modern amenities. The property is fully furnished and features a large living area, two bedrooms, and a well-equipped kitchen with high-end appliances, floor-to-ceiling windows, and ample storage space.',
-              postalCode: '10001',
-              address: '240 West Street, Downtown',
-              deposit: 1200,
-              availableFrom: new Date(),
-              location: { coordinates: [-74.006, 40.7128] },
-              amenities: ['wifi', 'air conditioning', 'parking', 'gym', 'laundry', 'elevator'],
-              ownerId: { name: 'Verified Owner', role: 'owner' },
-              contact: { method: 'inquiry', showPhone: false, showEmail: false }
-            });
-          } else {
-            setProperty(baseFallback);
-          }
+          const matched = fallbackProperties.find((p) => p._id === id) || fallbackProperties[0];
+          setProperty(
+            isAuthenticated
+              ? { ...matched, _id: id, isRestricted: false }
+              : { ...toGuestFallbackProperty(matched), _id: id }
+          );
         } else {
           setError(
             err.response?.data?.error?.message ||
@@ -230,7 +199,7 @@ export const PropertyDetail = () => {
 
     const icon = L.divIcon({
       className: 'rentogo-mini-map-pin',
-      html: `<div style="background-color:#143D2B; color:#FFFFFF; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.3); border:2.5px solid #FFFFFF;">📍</div>`,
+      html: `<div style="background-color:#123B50; color:#FFFFFF; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(18,59,80,0.35); border:2.5px solid #38BDF8;">📍</div>`,
       iconSize: [34, 34],
       iconAnchor: [17, 34]
     });
@@ -404,7 +373,7 @@ export const PropertyDetail = () => {
                 <Heart
                   size={18}
                   fill={favorited ? '#DC2626' : 'none'}
-                  stroke={favorited ? '#DC2626' : '#141C18'}
+                  stroke={favorited ? '#DC2626' : '#172B3A'}
                   strokeWidth={1.8}
                 />
               </button>
@@ -414,7 +383,7 @@ export const PropertyDetail = () => {
                 onClick={handleShare}
                 aria-label="Share property link"
               >
-                {copied ? <Check size={18} color="#143D2B" /> : <Share2 size={18} color="#141C18" />}
+                {copied ? <Check size={18} color="#123B50" /> : <Share2 size={18} color="#172B3A" />}
               </button>
             </div>
           </div>
@@ -691,7 +660,7 @@ export const PropertyDetail = () => {
                   <div className="trust-badge-row">
                     <span className="trust-label">Verification Status</span>
                     <span className="trust-value-verified">
-                      <CheckCircle2 size={14} color="#143D2B" />{' '}
+                      <CheckCircle2 size={14} color="var(--brand)" />{' '}
                       {property.verification === 'verified' ? 'Verified' : 'Approved'}
                     </span>
                   </div>
@@ -741,7 +710,7 @@ export const PropertyDetail = () => {
 
                 {inquirySuccess ? (
                   <div className="contact-success-state">
-                    <CheckCircle2 size={40} color="#143D2B" />
+                    <CheckCircle2 size={40} color="var(--brand)" />
                     <h4>Message Sent!</h4>
                     <p>The owner has received your message and will reply shortly.</p>
                     <button
@@ -877,7 +846,7 @@ export const PropertyDetail = () => {
                   <div className="trust-badge-row">
                     <span className="trust-label">Verification Status</span>
                     <span className="trust-value-verified">
-                      <CheckCircle2 size={14} color="#143D2B" />{' '}
+                      <CheckCircle2 size={14} color="var(--brand)" />{' '}
                       {property.verification === 'verified' ? 'Verified' : 'Approved'}
                     </span>
                   </div>

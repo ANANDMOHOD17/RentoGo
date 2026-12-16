@@ -1,116 +1,76 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Home as HouseIcon, Compass, BedDouble, ArrowRight } from 'lucide-react';
+import {
+  Building2,
+  Home as HouseIcon,
+  Compass,
+  BedDouble,
+  ArrowRight,
+  ShieldCheck,
+  MapPin,
+  MessageSquare,
+  LockKeyhole,
+  Sparkles
+} from 'lucide-react';
 import api from '../services/api.js';
 import PropertyCard from '../components/PropertyCard.jsx';
 import PropertyGridSkeleton from '../components/LoadingSkeleton.jsx';
 import SearchPanel from '../components/SearchPanel.jsx';
-
-// Fallback curated properties matching the reference design board if API returns empty
-const defaultFeaturedProperties = [
-  {
-    _id: 'ref-1',
-    title: 'Modern 2BHK Apartment',
-    locality: 'Downtown',
-    city: 'New York',
-    rent: 1200,
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 1100,
-    areaUnit: 'sq ft',
-    furnishing: 'furnished',
-    verification: 'verified',
-    status: 'approved',
-    featured: true,
-    images: [
-      { url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80', alt: 'Modern 2BHK Living Room' }
-    ]
-  },
-  {
-    _id: 'ref-2',
-    title: 'Cozy 1BHK Apartment',
-    locality: 'Brooklyn',
-    city: 'New York',
-    rent: 950,
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 650,
-    areaUnit: 'sq ft',
-    furnishing: 'furnished',
-    verification: 'verified',
-    status: 'approved',
-    featured: true,
-    images: [
-      { url: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80', alt: 'Cozy 1BHK Living Room' }
-    ]
-  },
-  {
-    _id: 'ref-3',
-    title: 'Independent House',
-    locality: 'Queens',
-    city: 'New York',
-    rent: 1500,
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 1800,
-    areaUnit: 'sq ft',
-    furnishing: 'semi-furnished',
-    verification: 'verified',
-    status: 'approved',
-    featured: true,
-    images: [
-      { url: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80', alt: 'Independent House' }
-    ]
-  },
-  {
-    _id: 'ref-4',
-    title: 'Private Room',
-    locality: 'Manhattan',
-    city: 'New York',
-    rent: 600,
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 300,
-    areaUnit: 'sq ft',
-    furnishing: 'furnished',
-    verification: 'verified',
-    status: 'approved',
-    featured: true,
-    images: [
-      { url: 'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80', alt: 'Private Room Interior' }
-    ]
-  }
-];
+import { fallbackProperties, toGuestFallbackProperty } from '../utils/fallbackProperties.js';
 
 const popularLocations = [
   {
     name: 'Nagpur',
-    propertiesCount: 'Explore Central Hub',
+    subtitle: 'Central Heritage & Tech Hubs',
     query: 'Nagpur',
     imageUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'
   },
   {
     name: 'Pune',
-    propertiesCount: 'Explore IT & College Hubs',
+    subtitle: 'IT Corridors & University Districts',
     query: 'Pune',
     imageUrl: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80'
   },
   {
     name: 'Mumbai',
-    propertiesCount: 'Explore Coastal Metro',
+    subtitle: 'Coastal Metro & Seafront Living',
     query: 'Mumbai',
     imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80'
   },
   {
     name: 'Nashik',
-    propertiesCount: 'Explore Green Suburbs',
+    subtitle: 'Green Suburbs & Residential Estates',
     query: 'Nashik',
     imageUrl: 'https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=800&q=80'
   }
 ];
 
+const whyChooseItems = [
+  {
+    icon: <ShieldCheck size={22} />,
+    title: 'Verified Rental Listings',
+    desc: 'Every submitted property goes through moderation checks for authentic photos, rent clarity, and accurate details.'
+  },
+  {
+    icon: <MapPin size={22} />,
+    title: 'Map-First Discovery',
+    desc: 'Explore properties visually with interactive coordinates, price markers, and bounding-box neighborhood search.'
+  },
+  {
+    icon: <LockKeyhole size={22} />,
+    title: 'Protected Owner Privacy',
+    desc: 'Browse freely as a guest, and unlock complete street addresses and owner contact details once you sign in.'
+  },
+  {
+    icon: <MessageSquare size={22} />,
+    title: 'Direct Owner Connect',
+    desc: 'Send rental inquiries or schedule in-person property visits directly with verified owners and agents.'
+  }
+];
+
 export const Home = () => {
   const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [cityStats, setCityStats] = useState({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -118,25 +78,67 @@ export const Home = () => {
     const loadHomeData = async () => {
       try {
         setLoading(true);
-        const res = await api.get('/properties?limit=4&sort=newest').catch(() => ({ data: { success: false, data: [] } }));
-        if (isMounted) {
-          if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-            setFeaturedProperties(res.data.data.slice(0, 4));
-          } else {
-            setFeaturedProperties(defaultFeaturedProperties);
-          }
+        const [propRes, statsRes] = await Promise.all([
+          api.get('/properties?limit=4&sort=newest').catch(() => ({ data: { success: false, data: [] } })),
+          api.get('/properties/city-stats').catch(() => ({ data: { success: false, data: [] } }))
+        ]);
+
+        if (!isMounted) return;
+
+        if (propRes.data?.success && Array.isArray(propRes.data.data) && propRes.data.data.length > 0) {
+          setFeaturedProperties(propRes.data.data.slice(0, 4));
+        } else {
+          setFeaturedProperties(fallbackProperties.slice(0, 4).map(toGuestFallbackProperty));
+        }
+
+        if (statsRes.data?.success && Array.isArray(statsRes.data.data)) {
+          const map = {};
+          statsRes.data.data.forEach((item) => {
+            if (item.city) {
+              map[item.city.toLowerCase()] = item;
+            }
+          });
+          setCityStats(map);
         }
       } catch (err) {
         console.warn('Failed to load homepage data, using curated listings:', err.message);
-        if (isMounted) setFeaturedProperties(defaultFeaturedProperties);
+        if (isMounted) {
+          setFeaturedProperties(fallbackProperties.slice(0, 4).map(toGuestFallbackProperty));
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
     };
 
     loadHomeData();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  // Lightweight scroll reveal for sections
+  useEffect(() => {
+    const sections = document.querySelectorAll('.reveal-section');
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach((s) => s.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [loading]);
 
   const propertyCategories = [
     { type: 'apartment', label: 'Apartments', desc: 'Modern living spaces', icon: <Building2 size={24} strokeWidth={1.8} /> },
@@ -147,41 +149,64 @@ export const Home = () => {
 
   return (
     <div className="home-page-root">
-      {/* 1. HERO SECTION WITH LIVING ROOM PHOTOGRAPHY */}
-      <section className="hero-reference-section">
+      {/* 1. IMMERSIVE ARCHITECTURAL HERO SECTION + FLOATING SEARCH PANEL */}
+      <section className="hero-immersive-section">
         <div className="container">
-          <div className="hero-reference-card">
-            <div className="hero-left-content">
+          <div className="hero-immersive-frame">
+            {/* Architectural Background Image with subtle slow motion */}
+            <div className="hero-bg-media" aria-hidden="true">
+              <img
+                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=85"
+                alt="Modern luxury residential architecture"
+                className="hero-bg-photo"
+              />
+              <div className="hero-gradient-overlay" />
+            </div>
+
+            {/* Hero Foreground Copy & Actions */}
+            <div className="hero-foreground-content">
+              <div className="hero-eyebrow-pill">
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Curated Rental Homes Across Maharashtra</span>
+              </div>
+
               <h1 className="hero-main-title">
-                Find Your Space.<br />
-                Feel at Home.
+                Find Your Perfect Place to Call Home.
               </h1>
+
               <p className="hero-main-subtitle">
-                Discover homes and rooms for rent in your favorite locations.
+                Discover exceptional rental homes, apartments and properties that match your lifestyle and budget. Find your next home with RentoGo.
               </p>
 
-              {/* Floating Search Box */}
-              <div className="hero-search-box-wrap">
-                <SearchPanel />
+              <div className="hero-cta-row">
+                <Link to="/properties" className="btn hero-btn-primary">
+                  Explore Properties <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link to="/add-property" className="btn hero-btn-glass">
+                  List Your Property
+                </Link>
               </div>
             </div>
 
-            <div className="hero-right-photo-wrap" aria-hidden="true">
-              <img
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
-                alt="Modern, bright and warm sunlit living room with plush cream sofa and plants"
-                className="hero-right-photo"
-              />
+            {/* Floating Property Search Panel */}
+            <div className="hero-floating-search-dock">
+              <SearchPanel />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. POPULAR PROPERTY CATEGORIES (4 Clean Cards) */}
-      <section className="home-section">
+      {/* 2. BROWSE BY PROPERTY TYPE */}
+      <section className="home-section reveal-section">
         <div className="container">
           <div className="section-header-row">
-            <h2 className="section-heading">Popular Property Categories</h2>
+            <div>
+              <span className="section-eyebrow">EXPLORE BY CATEGORY</span>
+              <h2 className="section-heading">Browse by Property Type</h2>
+            </div>
+            <Link to="/properties" className="section-link-action">
+              All properties <ArrowRight size={15} />
+            </Link>
           </div>
 
           <div className="categories-grid-4">
@@ -191,9 +216,7 @@ export const Home = () => {
                 to={`/properties?type=${cat.type}`}
                 className="category-card"
               >
-                <div className="category-icon-bubble">
-                  {cat.icon}
-                </div>
+                <div className="category-icon-bubble">{cat.icon}</div>
                 <div className="category-text-wrap">
                   <h3 className="category-title">{cat.label}</h3>
                   <p className="category-subtitle">{cat.desc}</p>
@@ -204,11 +227,14 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 3. FEATURED RENTALS (4-Column Card Grid) */}
-      <section className="home-section">
+      {/* 3. FEATURED PROPERTIES */}
+      <section className="home-section reveal-section">
         <div className="container">
           <div className="section-header-row">
-            <h2 className="section-heading">Featured Rentals</h2>
+            <div>
+              <span className="section-eyebrow">HANDPICKED RENTALS</span>
+              <h2 className="section-heading">Featured Properties</h2>
+            </div>
             <Link to="/properties" className="section-link-action">
               View all <ArrowRight size={15} />
             </Link>
@@ -218,7 +244,7 @@ export const Home = () => {
             <PropertyGridSkeleton count={4} />
           ) : (
             <div className="properties-grid-4">
-              {(featuredProperties.length > 0 ? featuredProperties : defaultFeaturedProperties).map((property) => (
+              {featuredProperties.map((property) => (
                 <PropertyCard key={property._id} property={property} />
               ))}
             </div>
@@ -226,44 +252,80 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 4. POPULAR LOCATIONS (4 Photography Cards) */}
-      <section className="home-section">
+      {/* 4. POPULAR LOCATIONS */}
+      <section className="home-section reveal-section">
         <div className="container">
           <div className="section-header-row">
-            <h2 className="section-heading">Popular Locations</h2>
+            <div>
+              <span className="section-eyebrow">TOP CITIES</span>
+              <h2 className="section-heading">Popular Locations</h2>
+            </div>
             <Link to="/properties" className="section-link-action">
-              View all <ArrowRight size={15} />
+              Explore map <ArrowRight size={15} />
             </Link>
           </div>
 
           <div className="locations-grid-4">
-            {popularLocations.map((loc) => (
-              <Link
-                key={loc.name}
-                to={`/properties?q=${encodeURIComponent(loc.query)}`}
-                className="location-photo-card"
-              >
-                <img
-                  src={loc.imageUrl}
-                  alt={`Explore rentals in ${loc.name}`}
-                  className="location-card-image"
-                  loading="lazy"
-                />
-                <div className="location-card-overlay">
-                  <h3 className="location-card-name">{loc.name}</h3>
-                  <span className="location-card-count">{loc.propertiesCount}</span>
-                </div>
-              </Link>
+            {popularLocations.map((loc) => {
+              const stat = cityStats[loc.name.toLowerCase()];
+              const countLabel =
+                stat && stat.count > 0
+                  ? `${stat.count} ${stat.count === 1 ? 'listing' : 'listings'}`
+                  : loc.subtitle;
+
+              return (
+                <Link
+                  key={loc.name}
+                  to={`/properties?q=${encodeURIComponent(loc.query)}`}
+                  className="location-photo-card"
+                >
+                  <img
+                    src={loc.imageUrl}
+                    alt={`Explore rentals in ${loc.name}`}
+                    className="location-card-image"
+                    loading="lazy"
+                  />
+                  <div className="location-card-overlay">
+                    <h3 className="location-card-name">{loc.name}</h3>
+                    <span className="location-card-count">{countLabel}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. WHY CHOOSE RENTOGO */}
+      <section className="home-section section-why-rentogo reveal-section">
+        <div className="container">
+          <div className="section-header-row text-center-wrap">
+            <div>
+              <span className="section-eyebrow">BUILT FOR MODERN RENTERS</span>
+              <h2 className="section-heading">Why Choose RentoGo?</h2>
+            </div>
+          </div>
+
+          <div className="why-grid-4">
+            {whyChooseItems.map((item) => (
+              <div key={item.title} className="why-feature-card">
+                <div className="why-icon-circle">{item.icon}</div>
+                <h3 className="why-card-title">{item.title}</h3>
+                <p className="why-card-desc">{item.desc}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. HOW IT WORKS (3 Numbered Steps with Forest Green Circle Badges) */}
-      <section className="home-section section-how-it-works">
+      {/* 6. HOW IT WORKS */}
+      <section className="home-section section-how-it-works reveal-section">
         <div className="container">
           <div className="section-header-row text-center-wrap">
-            <h2 className="section-heading">How It Works</h2>
+            <div>
+              <span className="section-eyebrow">SIMPLE PROCESS</span>
+              <h2 className="section-heading">How It Works</h2>
+            </div>
           </div>
 
           <div className="how-it-works-steps-grid">
@@ -271,7 +333,7 @@ export const Home = () => {
               <div className="step-number-circle">1</div>
               <h3 className="step-card-title">Search</h3>
               <p className="step-card-desc">
-                Find properties in your preferred location and set your filters.
+                Find properties in your preferred city or neighborhood and filter by budget, bedrooms, and type.
               </p>
             </div>
 
@@ -279,39 +341,38 @@ export const Home = () => {
               <div className="step-number-circle">2</div>
               <h3 className="step-card-title">Explore</h3>
               <p className="step-card-desc">
-                Browse listings, view details or check the map.
+                Browse previews, compare locations on the interactive map, and sign in to unlock full property details.
               </p>
             </div>
 
             <div className="how-work-card">
               <div className="step-number-circle">3</div>
-              <h3 className="step-card-title">Contact</h3>
+              <h3 className="step-card-title">Connect</h3>
               <p className="step-card-desc">
-                Reach out to owners or agents directly through the platform.
+                Access verified owner details, schedule in-person property visits, and send inquiries directly.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. ARE YOU A PROPERTY OWNER? (Deep Forest Green Banner) */}
-      <section className="owner-banner-section">
+      {/* 7. PROPERTY OWNER CTA BANNER */}
+      <section className="owner-banner-section reveal-section">
         <div className="container">
-          <div className="owner-banner-forest-card">
+          <div className="owner-banner-teal-card">
             <div className="owner-banner-photo-col">
               <img
                 src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80"
-                alt="Beautiful suburban residential home"
+                alt="Modern residential property exterior"
                 className="owner-banner-image"
                 loading="lazy"
               />
             </div>
             <div className="owner-banner-text-col">
-              <h2 className="owner-banner-title">
-                Are You a Property Owner?
-              </h2>
+              <span className="owner-banner-eyebrow">FOR OWNERS &amp; AGENTS</span>
+              <h2 className="owner-banner-title">Are You a Property Owner?</h2>
               <p className="owner-banner-desc">
-                List your property on Rentogo and connect directly with verified renters looking for homes across Maharashtra.
+                List your property on RentoGo and connect directly with verified renters looking for homes across Maharashtra.
               </p>
               <Link to="/add-property" className="btn btn-owner-white">
                 List Your Property <ArrowRight size={16} />

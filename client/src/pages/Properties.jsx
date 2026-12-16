@@ -7,6 +7,7 @@ import PropertyMap from '../components/PropertyMap.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import PropertyGridSkeleton from '../components/LoadingSkeleton.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { fallbackProperties, toGuestFallbackProperty } from '../utils/fallbackProperties.js';
 
 export const Properties = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -69,8 +70,50 @@ export const Properties = () => {
         setMeta(res.data.meta);
       }
     } catch (err) {
-      console.error('Failed to fetch properties:', err);
-      setError('Unable to load properties. Please check your connection and retry.');
+      // Only fall back to curated preview listings if backend API is unreachable (e.g., static hosting demo)
+      if (!err.response) {
+        let filtered = fallbackProperties.map(toGuestFallbackProperty);
+
+        if (filters.q) {
+          const term = filters.q.trim().toLowerCase();
+          filtered = filtered.filter(
+            (p) =>
+              p.title.toLowerCase().includes(term) ||
+              p.city.toLowerCase().includes(term) ||
+              p.locality.toLowerCase().includes(term)
+          );
+        }
+        if (filters.city) {
+          const cityTerm = filters.city.trim().toLowerCase();
+          filtered = filtered.filter((p) => p.city.toLowerCase() === cityTerm);
+        }
+        if (filters.type) {
+          filtered = filtered.filter((p) => p.propertyType === filters.type);
+        }
+        if (filters.minRent) {
+          filtered = filtered.filter((p) => p.rent >= Number(filters.minRent));
+        }
+        if (filters.maxRent) {
+          filtered = filtered.filter((p) => p.rent <= Number(filters.maxRent));
+        }
+        if (filters.bedrooms) {
+          filtered = filtered.filter((p) => p.bedrooms === Number(filters.bedrooms));
+        }
+        if (filters.furnishing) {
+          filtered = filtered.filter((p) => p.furnishing === filters.furnishing);
+        }
+        if (filters.sort === 'rent_asc') {
+          filtered.sort((a, b) => a.rent - b.rent);
+        } else if (filters.sort === 'rent_desc') {
+          filtered.sort((a, b) => b.rent - a.rent);
+        }
+
+        setProperties(filtered);
+        setMeta({ total: filtered.length, page: 1, limit: 12, totalPages: 1 });
+      } else {
+        console.error('Failed to fetch properties:', err);
+        setError('Unable to load properties. Please check your connection and retry.');
+      }
     } finally {
       setLoading(false);
     }

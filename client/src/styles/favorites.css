@@ -683,7 +683,7 @@
   align-items: center;
   gap: 6px;
   background-color: #FFFFFF;
-  color: #15251D;
+  color: #172B3A;
   border: none;
   font-size: 13px;
   font-weight: 700;
@@ -695,7 +695,7 @@
 }
 
 .undo-toast-btn:hover {
-  background-color: #E2DDD0;
+  background-color: #DCE7ED;
 }
 
 .undo-toast-close {

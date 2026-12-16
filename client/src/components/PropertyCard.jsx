@@ -1,22 +1,24 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Bed, Bath, Maximize2, Check, Clock } from 'lucide-react';
-import { formatCurrency } from '../utils/formatters.js';
+import { Heart, Bed, Bath, Maximize2, Check, Clock, MapPin, ArrowUpRight } from 'lucide-react';
+import { formatCurrency, getPropertyTypeLabel } from '../utils/formatters.js';
 import { useFavorites } from '../context/FavoritesContext.jsx';
-import FreshnessDot from './FreshnessDot.jsx';
 
 export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorited = isFavorite(property._id);
 
-  const mainImage = property.images && property.images.length > 0
-    ? property.images[0].url
-    : 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
+  const mainImage =
+    property.images && property.images.length > 0
+      ? property.images[0].url
+      : 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
 
-  const isVerified = property.verification === 'verified' || property.status === 'approved' || property.featured;
-  const furnishingLabel = property.furnishing 
+  const isVerified =
+    property.verification === 'verified' || property.status === 'approved' || property.featured;
+  const furnishingLabel = property.furnishing
     ? property.furnishing.charAt(0).toUpperCase() + property.furnishing.slice(1)
     : 'Furnished';
+  const propertyTypeLabel = getPropertyTypeLabel(property.propertyType);
 
   return (
     <article
@@ -25,7 +27,7 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      {/* Image Container with Verified Badge & Favorite Button */}
+      {/* Image Container with Type/Verified Badges & Favorite Button */}
       <div className="card-image-frame">
         <Link to={`/properties/${property._id}`} tabIndex={-1} aria-hidden="true">
           <img
@@ -34,20 +36,26 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
             className="card-image"
             loading="lazy"
             onError={(e) => {
-              e.target.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
+              e.target.src =
+                'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
             }}
           />
         </Link>
 
-        {/* Verified Badge Top-Left */}
-        {isVerified && (
-          <div className="card-badge-verified">
-            <Check size={12} strokeWidth={2.5} />
-            <span>Verified</span>
-          </div>
-        )}
+        {/* Top-Left Badges */}
+        <div className="card-top-badges">
+          {property.propertyType && (
+            <span className="card-badge-type">{propertyTypeLabel}</span>
+          )}
+          {isVerified && (
+            <span className="card-badge-verified">
+              <Check size={11} strokeWidth={2.6} />
+              <span>Verified</span>
+            </span>
+          )}
+        </div>
 
-        {/* Favorite Heart (round white surface button) */}
+        {/* Favorite Heart */}
         <button
           type="button"
           className={`card-heart-btn ${favorited ? 'favorited' : ''}`}
@@ -61,12 +69,11 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
           <Heart
             size={16}
             fill={favorited ? '#DC2626' : 'none'}
-            stroke={favorited ? '#DC2626' : '#141C18'}
+            stroke={favorited ? '#DC2626' : '#172B3A'}
             strokeWidth={1.8}
           />
         </button>
 
-        {/* Commute time ribbon if computed */}
         {property.commuteTimeMinutes && (
           <div className="card-commute-tag">
             <Clock size={11} aria-hidden="true" />
@@ -77,10 +84,13 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
 
       {/* Card Content */}
       <div className="card-content">
-        {/* Rent Numeral & Period */}
-        <div className="card-rent-row">
-          <span className="card-rent tabular">{formatCurrency(property.rent)}</span>
-          <span className="card-period">/month</span>
+        {/* Rent & Furnishing Pill */}
+        <div className="card-rent-top-row">
+          <div className="card-rent-row">
+            <span className="card-rent tabular">{formatCurrency(property.rent)}</span>
+            <span className="card-period">/month</span>
+          </div>
+          <span className="pill-tag pill-tag-sky">{furnishingLabel}</span>
         </div>
 
         {/* Title */}
@@ -90,35 +100,46 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
 
         {/* Locality & City */}
         <p className="card-location">
-          {property.locality || property.address || 'Central Locality'}, {property.city}
+          <MapPin size={13} className="card-location-icon" aria-hidden="true" />
+          <span>
+            {property.locality || 'Central Locality'}, {property.city}
+          </span>
         </p>
 
         {/* Specs with Icons */}
         <div className="card-specs-icons-row tabular">
           {property.bedrooms !== null && property.bedrooms !== undefined && (
             <div className="spec-icon-item">
-              <Bed size={15} className="spec-icon" />
-              <span>{property.bedrooms} {property.bedrooms === 1 ? 'bed' : 'beds'}</span>
+              <Bed size={14} className="spec-icon" />
+              <span>
+                {property.bedrooms} {property.bedrooms === 1 ? 'Bed' : 'Beds'}
+              </span>
             </div>
           )}
           {property.bathrooms !== null && property.bathrooms !== undefined && (
             <div className="spec-icon-item">
-              <Bath size={15} className="spec-icon" />
-              <span>{property.bathrooms} {property.bathrooms === 1 ? 'bath' : 'baths'}</span>
+              <Bath size={14} className="spec-icon" />
+              <span>
+                {property.bathrooms} {property.bathrooms === 1 ? 'Bath' : 'Baths'}
+              </span>
             </div>
           )}
           {property.area && (
             <div className="spec-icon-item">
-              <Maximize2 size={14} className="spec-icon" />
-              <span>{property.area} {property.areaUnit || 'sq ft'}</span>
+              <Maximize2 size={13} className="spec-icon" />
+              <span>
+                {property.area} {property.areaUnit || 'sqft'}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Pill Badges Row */}
-        <div className="card-tags-row">
-          <span className="pill-tag pill-tag-mint">{furnishingLabel}</span>
-          {isVerified && <span className="pill-tag pill-tag-mint">Verified</span>}
+        {/* Card Footer CTA */}
+        <div className="card-cta-footer">
+          <Link to={`/properties/${property._id}`} className="card-view-details-btn">
+            <span>View Details</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </article>

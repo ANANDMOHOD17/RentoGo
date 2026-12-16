@@ -1,44 +1,49 @@
 /* ==========================================================================
-   RENTOGO DESIGN SYSTEM: "The Quiet Listing"
+   RENTOGO DESIGN SYSTEM: Teal Blue & Warm White Premium Palette
    Design Tokens (tokens.css)
    ========================================================================== */
 
 :root {
-  /* Rentogo Light Theme: Warm Paper Background & Deep Forest Green Accents */
-  --bg: #F8F6F1;            /* Warm paper */
-  --surface: #FDFBF7;       /* Card surface */
-  --surface-card: #FFFFFF;  /* Maximum brightness on cards only */
-  --surface-2: #EFEBE2;     /* Soft warm muted beige */
-  --ink: #15251D;           /* Deep Forest Charcoal primary text */
-  --ink-2: #5B6862;         /* Muted secondary text (≥4.5:1 contrast) */
-  --line: #E2DDD0;          /* Clean hairline divider */
-  
-  --brand: #1F5A44;         /* Forest green, same as logo circle */
-  --brand-ink: #FFFFFF;     /* White text on brand */
-  --brand-soft: #E1EEE7;    /* Brand tint soft badge */
-  --brand-border: #BCD9CC;  /* Brand border */
-  --brand-hover: #153E2F;   /* Darker forest green hover */
+  /* Core Palette */
+  --primary-teal: #123B50;
+  --secondary-teal: #205B75;
+  --sky-accent: #38BDF8;
 
-  --accent: var(--brand);
-  --accent-ink: var(--brand-ink);
-  --accent-soft: var(--brand-soft);
-  --accent-border: var(--brand-border);
-  --accent-hover: var(--brand-hover);
-  
-  --fresh: #288051;         /* Freshness indicator dot */
-  --success: #15803D;
-  --success-bg: #DCFCE7;
+  --bg: #F2F7FA;            /* Warm white / soft sky background */
+  --surface: #FFFFFF;       /* Clean card surface */
+  --surface-card: #FFFFFF;
+  --surface-2: #E7F0F5;     /* Soft cool tint surface */
+  --ink: #172B3A;           /* Main text */
+  --ink-2: #64748B;         /* Muted text */
+  --line: #DCE7ED;          /* Subtle borders */
+
+  --brand: #123B50;         /* Primary deep teal */
+  --brand-ink: #FFFFFF;     /* White text on brand */
+  --brand-soft: #E0F2FE;    /* Sky blue soft tint */
+  --brand-border: #BAE6FD;  /* Sky blue tint border */
+  --brand-hover: #205B75;   /* Secondary teal hover */
+
+  --accent: #123B50;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E0F2FE;
+  --accent-border: #BAE6FD;
+  --accent-hover: #205B75;
+  --highlight: #38BDF8;
+
+  --fresh: #0284C7;         /* Active sky-blue status indicator */
+  --success: #0369A1;
+  --success-bg: #E0F2FE;
   --warning: #B45309;
   --warning-bg: #FEF3C7;
-  --danger: #B42318;        /* Alert / delete */
+  --danger: #B42318;
   --danger-soft: #FDE8E8;
   --danger-bg: #FEE2E2;
 
-  --footer-bg: #12231B;     /* Deep forest dark footer */
-  --footer-ink: #EAF0EC;
-  --footer-muted: #8E9C94;
+  --footer-bg: #0C2736;     /* Deep architectural teal-navy footer */
+  --footer-ink: #F2F7FA;
+  --footer-muted: #94A3B8;
 
-  /* Typography: Clean Modern Sans-Serif */
+  /* Typography */
   --font-serif: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -54,35 +59,35 @@
   --space-8: 72px;
 
   /* Border Radii */
-  --radius-input: 10px;
-  --radius-control: 10px;
-  --radius-card: 16px;
+  --radius-input: 12px;
+  --radius-control: 12px;
+  --radius-card: 18px;
   --radius-pill: 999px;
   --radius-chip: 999px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --radius-full: 9999px;
 
-  /* Shadows: Subtle & Premium Elevation */
+  /* Shadows */
   --shadow-none: none;
-  --shadow-sm: 0 2px 6px rgba(21, 37, 29, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  --shadow-md: 0 6px 16px rgba(21, 37, 29, 0.07);
-  --shadow-lg: 0 12px 28px rgba(21, 37, 29, 0.1);
-  --shadow-card: 0 2px 10px rgba(21, 37, 29, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
-  --shadow-hover: 0 8px 24px rgba(21, 37, 29, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03);
-  --shadow-float: 0 6px 24px rgba(21, 37, 29, 0.12);
+  --shadow-sm: 0 2px 8px rgba(18, 59, 80, 0.05), 0 1px 2px rgba(18, 59, 80, 0.03);
+  --shadow-md: 0 8px 24px rgba(18, 59, 80, 0.08);
+  --shadow-lg: 0 18px 42px rgba(18, 59, 80, 0.14);
+  --shadow-card: 0 4px 16px rgba(18, 59, 80, 0.05), 0 1px 3px rgba(18, 59, 80, 0.03);
+  --shadow-hover: 0 14px 32px rgba(18, 59, 80, 0.12), 0 4px 10px rgba(56, 189, 248, 0.08);
+  --shadow-float: 0 16px 40px rgba(18, 59, 80, 0.14);
 
   /* Layout */
-  --max-width: 1200px;
-  --header-height: 68px;
+  --max-width: 1240px;
+  --header-height: 72px;
 
   /* Motion */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-normal: 260ms;
+  --transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Backward-compatible aliases */
   --bg-primary: var(--bg);
@@ -92,7 +97,7 @@
   --text-secondary: var(--ink-2);
   --text-muted: var(--ink-2);
   --border-subtle: var(--line);
-  --border-focus: var(--brand);
+  --border-focus: var(--sky-accent);
   --divider: var(--line);
   --primary: var(--brand);
   --primary-hover: var(--brand-hover);
@@ -101,40 +106,46 @@
 }
 
 [data-theme='dark'] {
-  --bg: #0F1613;
-  --surface: #16201B;
-  --surface-card: #16201B;
-  --surface-2: #1E2B24;
-  --ink: #ECEAE3;
-  --ink-2: #A2AEA8;
-  --line: #26342D;
-  
-  --brand: #4FB58C;
-  --brand-ink: #0F1613;
-  --brand-soft: #17302A;
-  --brand-border: #284F41;
-  --brand-hover: #63C69D;
+  --bg: #0B1620;
+  --surface: #112230;
+  --surface-card: #112230;
+  --surface-2: #182E3F;
+  --ink: #F2F7FA;
+  --ink-2: #94A3B8;
+  --line: #1E3A4C;
+
+  --brand: #38BDF8;
+  --brand-ink: #0B1620;
+  --brand-soft: rgba(56, 189, 248, 0.14);
+  --brand-border: rgba(56, 189, 248, 0.32);
+  --brand-hover: #7DD3FC;
 
   --accent: var(--brand);
   --accent-ink: var(--brand-ink);
   --accent-soft: var(--brand-soft);
   --accent-border: var(--brand-border);
   --accent-hover: var(--brand-hover);
-  
-  --fresh: #34D399;
-  --success: #22C55E;
-  --success-bg: rgba(34, 197, 94, 0.15);
+  --highlight: #38BDF8;
+
+  --fresh: #38BDF8;
+  --success: #38BDF8;
+  --success-bg: rgba(56, 189, 248, 0.16);
   --warning: #F59E0B;
-  --warning-bg: rgba(245, 158, 11, 0.15);
+  --warning-bg: rgba(245, 158, 11, 0.16);
   --danger: #F87171;
   --danger-soft: #381E1E;
-  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-bg: rgba(239, 68, 68, 0.16);
 
-  --footer-bg: #090E0C;
-  --footer-ink: #ECEAE3;
-  --footer-muted: #8E9C94;
+  --footer-bg: #071018;
+  --footer-ink: #F2F7FA;
+  --footer-muted: #94A3B8;
 
-  --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55);
 
   /* Backward-compatible aliases */
   --bg-primary: var(--bg);
@@ -151,4 +162,3 @@
   --primary-text: var(--brand);
   --primary-light: var(--brand-soft);
 }
-
