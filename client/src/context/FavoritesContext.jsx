@@ -63,40 +63,70 @@ export const FavoritesProvider = ({ children }) => {
     return favoriteIds.has(propertyId.toString());
   };
 
-  const toggleFavorite = async (property) => {
+  const addFavorite = async (property) => {
     const propertyId = property._id ? property._id.toString() : property.toString();
-    const currentlyFavorited = favoriteIds.has(propertyId);
+    if (favoriteIds.has(propertyId)) return;
 
     const nextIds = new Set(favoriteIds);
-    if (currentlyFavorited) {
-      nextIds.delete(propertyId);
-    } else {
-      nextIds.add(propertyId);
-    }
+    nextIds.add(propertyId);
     setFavoriteIds(nextIds);
 
     if (isAuthenticated) {
       try {
-        if (currentlyFavorited) {
-          await api.delete(`/favorites/${propertyId}`);
-        } else {
-          await api.post(`/favorites/${propertyId}`);
-        }
+        await api.post(`/favorites/${propertyId}`);
       } catch (err) {
-        // Revert on failure
         setFavoriteIds(favoriteIds);
       }
     } else {
-      // Persist in localStorage for guest
       localStorage.setItem('rentogo_guest_favorites', JSON.stringify(Array.from(nextIds)));
     }
   };
 
+  const removeFavorite = async (property) => {
+    const propertyId = property._id ? property._id.toString() : property.toString();
+    if (!favoriteIds.has(propertyId)) return;
+
+    const nextIds = new Set(favoriteIds);
+    nextIds.delete(propertyId);
+    setFavoriteIds(nextIds);
+
+    if (isAuthenticated) {
+      try {
+        await api.delete(`/favorites/${propertyId}`);
+      } catch (err) {
+        setFavoriteIds(favoriteIds);
+      }
+    } else {
+      localStorage.setItem('rentogo_guest_favorites', JSON.stringify(Array.from(nextIds)));
+    }
+  };
+
+  const toggleFavorite = async (property) => {
+    const propertyId = property._id ? property._id.toString() : property.toString();
+    const currentlyFavorited = favoriteIds.has(propertyId);
+
+    if (currentlyFavorited) {
+      await removeFavorite(propertyId);
+    } else {
+      await addFavorite(propertyId);
+    }
+  };
+
   return (
-    <FavoritesContext.Provider value={{ isFavorite, toggleFavorite, favoriteCount: favoriteIds.size, loading }}>
+    <FavoritesContext.Provider
+      value={{
+        isFavorite,
+        toggleFavorite,
+        addFavorite,
+        removeFavorite,
+        favoriteCount: favoriteIds.size,
+        loading
+      }}
+    >
       {children}
     </FavoritesContext.Provider>
   );
 };
 
 export const useFavorites = () => useContext(FavoritesContext);
+export default FavoritesContext;

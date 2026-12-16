@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Bed, Bath, Maximize2, MapPin, Calendar, CheckCircle2 } from 'lucide-react';
-import { formatCurrency, formatDate, getPropertyTypeLabel } from '../utils/formatters.js';
+import { Heart, Bed, Bath, Maximize2, Check, Clock } from 'lucide-react';
+import { formatCurrency } from '../utils/formatters.js';
 import { useFavorites } from '../context/FavoritesContext.jsx';
+import FreshnessDot from './FreshnessDot.jsx';
 
 export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave }) => {
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -10,57 +11,46 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
 
   const mainImage = property.images && property.images.length > 0
     ? property.images[0].url
-    : 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80';
+    : 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
 
-  const sourceLabels = {
-    owner_submitted: 'Owner listing',
-    agent_submitted: 'Agent listing',
-    imported_licensed: 'Imported',
-    external_api: 'External feed'
-  };
-
-  const sourceClass = {
-    owner_submitted: 'badge-owner',
-    agent_submitted: 'badge-agent',
-    imported_licensed: 'badge-imported',
-    external_api: 'badge-imported'
-  };
+  const isVerified = property.verification === 'verified' || property.status === 'approved' || property.featured;
+  const furnishingLabel = property.furnishing 
+    ? property.furnishing.charAt(0).toUpperCase() + property.furnishing.slice(1)
+    : 'Furnished';
 
   return (
-    <div
+    <article
       id={`property-card-${property._id}`}
-      className={`property-card card ${isSelected ? 'selected-card' : ''}`}
+      className={`property-card-quiet card ${isSelected ? 'selected-card' : ''}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      {/* Image Container */}
-      <div className="card-image-wrapper">
-        <img
-          src={mainImage}
-          alt={property.title}
-          className="card-image"
-          loading="lazy"
-          onError={(e) => {
-            e.target.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
-          }}
-        />
+      {/* Image Container with Verified Badge & Favorite Button */}
+      <div className="card-image-frame">
+        <Link to={`/properties/${property._id}`} tabIndex={-1} aria-hidden="true">
+          <img
+            src={mainImage}
+            alt={`Rental: ${property.title}`}
+            className="card-image"
+            loading="lazy"
+            onError={(e) => {
+              e.target.src = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80';
+            }}
+          />
+        </Link>
 
-        {/* Badges Over Image */}
-        <div className="card-badges-top">
-          <span className={`badge ${sourceClass[property.source] || 'badge-owner'}`}>
-            {sourceLabels[property.source] || 'Rental'}
-          </span>
-          {property.verification === 'verified' && (
-            <span className="badge badge-verified" title="Verified by Rentogo Moderation">
-              <CheckCircle2 size={12} /> Verified
-            </span>
-          )}
-        </div>
+        {/* Verified Badge Top-Left */}
+        {isVerified && (
+          <div className="card-badge-verified">
+            <Check size={12} strokeWidth={2.5} />
+            <span>Verified</span>
+          </div>
+        )}
 
-        {/* Favorite Action Button */}
+        {/* Favorite Heart (round white surface button) */}
         <button
           type="button"
-          className={`favorite-btn ${favorited ? 'favorited' : ''}`}
+          className={`card-heart-btn ${favorited ? 'favorited' : ''}`}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -68,26 +58,29 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
           }}
           aria-label={favorited ? 'Remove from favorites' : 'Save to favorites'}
         >
-          <Heart size={18} fill={favorited ? '#EF4444' : 'none'} color={favorited ? '#EF4444' : 'currentColor'} />
+          <Heart
+            size={16}
+            fill={favorited ? '#DC2626' : 'none'}
+            stroke={favorited ? '#DC2626' : '#141C18'}
+            strokeWidth={1.8}
+          />
         </button>
 
-        {/* Property Type Pill */}
-        <div className="card-type-pill">
-          {getPropertyTypeLabel(property.propertyType)}
-        </div>
+        {/* Commute time ribbon if computed */}
+        {property.commuteTimeMinutes && (
+          <div className="card-commute-tag">
+            <Clock size={11} aria-hidden="true" />
+            <span>{property.commuteTimeMinutes} min away</span>
+          </div>
+        )}
       </div>
 
-      {/* Card Body */}
-      <div className="card-body">
-        {/* Rent & Frequency */}
-        <div className="card-price-row">
-          <div className="card-price">
-            {formatCurrency(property.rent)}
-            <span className="card-period">/month</span>
-          </div>
-          {property.deposit ? (
-            <div className="card-deposit">Deposit: {formatCurrency(property.deposit)}</div>
-          ) : null}
+      {/* Card Content */}
+      <div className="card-content">
+        {/* Rent Numeral & Period */}
+        <div className="card-rent-row">
+          <span className="card-rent tabular">{formatCurrency(property.rent)}</span>
+          <span className="card-period">/month</span>
         </div>
 
         {/* Title */}
@@ -95,43 +88,40 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
           <Link to={`/properties/${property._id}`}>{property.title}</Link>
         </h3>
 
-        {/* Location */}
-        <div className="card-location">
-          <MapPin size={14} className="location-icon" />
-          <span>{property.locality}, {property.city}</span>
-        </div>
+        {/* Locality & City */}
+        <p className="card-location">
+          {property.locality || property.address || 'Central Locality'}, {property.city}
+        </p>
 
-        {/* Specifications */}
-        <div className="card-specs">
-          {property.bedrooms !== null && (
-            <span className="spec-item" title={`${property.bedrooms} Bedrooms`}>
-              <Bed size={15} /> {property.bedrooms} {property.bedrooms === 1 ? 'Bed' : 'Beds'}
-            </span>
+        {/* Specs with Icons */}
+        <div className="card-specs-icons-row tabular">
+          {property.bedrooms !== null && property.bedrooms !== undefined && (
+            <div className="spec-icon-item">
+              <Bed size={15} className="spec-icon" />
+              <span>{property.bedrooms} {property.bedrooms === 1 ? 'bed' : 'beds'}</span>
+            </div>
           )}
-          {property.bathrooms !== null && (
-            <span className="spec-item" title={`${property.bathrooms} Bathrooms`}>
-              <Bath size={15} /> {property.bathrooms} {property.bathrooms === 1 ? 'Bath' : 'Baths'}
-            </span>
+          {property.bathrooms !== null && property.bathrooms !== undefined && (
+            <div className="spec-icon-item">
+              <Bath size={15} className="spec-icon" />
+              <span>{property.bathrooms} {property.bathrooms === 1 ? 'bath' : 'baths'}</span>
+            </div>
           )}
           {property.area && (
-            <span className="spec-item" title={`${property.area} ${property.areaUnit}`}>
-              <Maximize2 size={14} /> {property.area} {property.areaUnit}
-            </span>
+            <div className="spec-icon-item">
+              <Maximize2 size={14} className="spec-icon" />
+              <span>{property.area} {property.areaUnit || 'sq ft'}</span>
+            </div>
           )}
         </div>
 
-        {/* Card Footer */}
-        <div className="card-footer">
-          <div className="card-availability">
-            <Calendar size={13} />
-            <span>{formatDate(property.availableFrom)}</span>
-          </div>
-          <Link to={`/properties/${property._id}`} className="view-details-btn">
-            View Details
-          </Link>
+        {/* Pill Badges Row */}
+        <div className="card-tags-row">
+          <span className="pill-tag pill-tag-mint">{furnishingLabel}</span>
+          {isVerified && <span className="pill-tag pill-tag-mint">Verified</span>}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

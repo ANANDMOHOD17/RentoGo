@@ -1,18 +1,18 @@
 :root {
-  /* Colors - Light Mode (Warm Ivory & Forest Teal) */
-  --bg-primary: #FAF7F2;
-  --bg-secondary: #F3EFE8;
+  /* Colors - Light Mode (Warm Ivory & Deep Forest Green) */
+  --bg-primary: #FAF8F5;
+  --bg-secondary: #F3EFEA;
   --surface-card: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  --text-primary: #19212D;
-  --text-secondary: #4A5568;
-  --text-muted: #718096;
+  --text-primary: #141C18;
+  --text-secondary: #55625B;
+  --text-muted: #7E8C85;
   
-  --primary: #0F766E;
-  --primary-hover: #0D635C;
-  --primary-active: #115E59;
-  --primary-light: #E6F4F2;
-  --primary-text: #0F766E;
+  --primary: #143D2B;
+  --primary-hover: #0E2C1E;
+  --primary-active: #0A2216;
+  --primary-light: #EBF4EE;
+  --primary-text: #143D2B;
 
   --accent: #D97706;
   --accent-light: #FEF3C7;

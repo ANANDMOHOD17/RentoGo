@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import { RefreshCw, RotateCcw } from 'lucide-react';
 import { formatCurrency, formatCompactPrice } from '../utils/formatters.js';
+import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 
 // Maharashtra geographic center & default zoom
 const MAHARASHTRA_CENTER = [19.7515, 75.7139];
@@ -20,6 +21,7 @@ export const PropertyMap = ({
   const markersLayerRef = useRef(null);
   const [showSearchAreaBtn, setShowSearchAreaBtn] = useState(false);
   const isProgrammaticMoveRef = useRef(false);
+  const userMovedMapRef = useRef(false);
 
   // Filter properties with valid coordinates
   const validProperties = useMemo(() => {
@@ -67,6 +69,7 @@ export const PropertyMap = ({
     // Listen to user map move/zoom to show "Search this area" button
     map.on('movestart', () => {
       if (!isProgrammaticMoveRef.current) {
+        userMovedMapRef.current = true;
         setShowSearchAreaBtn(true);
       }
     });
@@ -102,16 +105,22 @@ export const PropertyMap = ({
 
       const marker = L.marker([lat, lng], { icon: customIcon });
 
-      // Compact popup content
-      const imgUrl = property.images && property.images.length > 0 ? property.images[0].url : '';
+      // Compact popup content (sanitized against XSS)
+      const rawImgUrl = property.images && property.images.length > 0 ? property.images[0].url : '';
+      const safeImgUrl = sanitizeUrl(rawImgUrl);
+      const safeTitle = escapeHtml(property.title);
+      const safeLocality = escapeHtml(property.locality);
+      const safeCity = escapeHtml(property.city);
+      const safePropertyId = encodeURIComponent(property._id);
+
       const popupHtml = `
         <div class="map-popup-card">
-          ${imgUrl ? `<img src="${imgUrl}" alt="${property.title}" class="map-popup-image" />` : ''}
+          ${safeImgUrl ? `<img src="${safeImgUrl}" alt="${safeTitle}" class="map-popup-image" />` : ''}
           <div class="map-popup-body">
-            <div class="map-popup-price">${formatCurrency(property.rent)}<span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">/mo</span></div>
-            <div class="map-popup-title">${property.title}</div>
-            <div class="map-popup-meta">${property.locality}, ${property.city}</div>
-            <a href="/properties/${property._id}" class="map-popup-link">View Details</a>
+            <div class="map-popup-price">${escapeHtml(formatCurrency(property.rent))}<span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">/mo</span></div>
+            <div class="map-popup-title">${safeTitle}</div>
+            <div class="map-popup-meta">${safeLocality}, ${safeCity}</div>
+            <a href="/properties/${safePropertyId}" class="map-popup-link">View Details</a>
           </div>
         </div>
       `;
@@ -132,7 +141,7 @@ export const PropertyMap = ({
     });
 
     // Fit bounds if we have valid markers and it's not a manual user search
-    if (validProperties.length > 0 && bounds.isValid() && !showSearchAreaBtn) {
+    if (validProperties.length > 0 && bounds.isValid() && !userMovedMapRef.current) {
       isProgrammaticMoveRef.current = true;
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
       setTimeout(() => {
@@ -154,6 +163,7 @@ export const PropertyMap = ({
 
     const bboxString = `${west},${south},${east},${north}`;
     onSearchArea(bboxString);
+    userMovedMapRef.current = false;
     setShowSearchAreaBtn(false);
   };
 
@@ -162,6 +172,7 @@ export const PropertyMap = ({
     const map = mapInstanceRef.current;
     if (!map) return;
     isProgrammaticMoveRef.current = true;
+    userMovedMapRef.current = false;
     map.setView(MAHARASHTRA_CENTER, DEFAULT_ZOOM);
     setShowSearchAreaBtn(false);
     setTimeout(() => {

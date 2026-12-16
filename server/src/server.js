@@ -19,6 +19,17 @@ const startServer = async () => {
       console.log(`📡 Health Check: http://localhost:${env.PORT}/api/health`);
     });
 
+    server.on('error', async (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`\n⚠️ Port ${env.PORT} is currently in use.`);
+        console.error(`💡 Tip: Run 'npm run clean:ports' from the project root to release port ${env.PORT}.\n`);
+      } else {
+        console.error('❌ Server listener error:', err);
+      }
+      await disconnectDB();
+      process.exit(1);
+    });
+
     // Graceful shutdown handlers
     const shutdown = async (signal) => {
       console.log(`\n🛑 Received ${signal}. Shutting down Rentogo API server gracefully...`);

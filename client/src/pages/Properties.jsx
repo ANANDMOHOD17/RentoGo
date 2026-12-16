@@ -22,6 +22,7 @@ export const Properties = () => {
     maxRent: searchParams.get('maxRent') || '',
     bedrooms: searchParams.get('bedrooms') || '',
     furnishing: searchParams.get('furnishing') || '',
+    amenities: searchParams.get('amenities') || '',
     verified: searchParams.get('verified') || '',
     bbox: searchParams.get('bbox') || '',
     sort: searchParams.get('sort') || 'newest',
@@ -55,6 +56,7 @@ export const Properties = () => {
       if (filters.maxRent) params.append('maxRent', filters.maxRent);
       if (filters.bedrooms) params.append('bedrooms', filters.bedrooms);
       if (filters.furnishing) params.append('furnishing', filters.furnishing);
+      if (filters.amenities) params.append('amenities', filters.amenities);
       if (filters.verified) params.append('verified', filters.verified);
       if (filters.bbox) params.append('bbox', filters.bbox);
       if (filters.sort) params.append('sort', filters.sort);
@@ -143,25 +145,15 @@ export const Properties = () => {
       <div className="discovery-layout">
         {/* Left Panel: Filters & Property Cards */}
         <div className={`results-panel ${mapCollapsed ? 'expanded' : ''}`}>
-          {/* Filter Bar */}
+          {/* Filter Bar with Search, Type, Price, Beds, Pills, Count, and Map Toggle */}
           <FilterBar
             filters={filters}
             onChange={handleFilterChange}
             onClearAll={handleClearAll}
-            totalCount={meta.total}
+            totalCount={meta.total || properties.length}
+            onToggleMap={(visible) => setMapCollapsed(!visible)}
+            mapVisible={!mapCollapsed}
           />
-
-          {/* Desktop Map Collapse Toggle */}
-          <div className="panel-header-controls desktop-only">
-            <button
-              type="button"
-              className="map-collapse-btn"
-              onClick={() => setMapCollapsed((prev) => !prev)}
-            >
-              {mapCollapsed ? <Eye size={15} /> : <EyeOff size={15} />}
-              {mapCollapsed ? 'Show Interactive Map' : 'Hide Map'}
-            </button>
-          </div>
 
           {/* Results State Handling */}
           {loading ? (

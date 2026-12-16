@@ -1,348 +1,407 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  LayoutDashboard,
   Home,
+  Heart,
   MessageSquare,
-  Send,
+  User,
+  Settings,
+  LogOut,
   PlusCircle,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Trash2,
   Eye,
-  Calendar,
+  Clock,
+  Trash2,
+  MapPin,
   Mail,
   Phone,
-  AlertTriangle
+  Shield
 } from 'lucide-react';
 import api from '../services/api.js';
 import { formatCurrency, formatDate } from '../utils/formatters.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useFavorites } from '../context/FavoritesContext.jsx';
 
 export const Dashboard = () => {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('listings'); // 'listings' | 'received' | 'sent'
+  const { user, logout, isAdmin } = useAuth();
+  const { favoriteCount } = useFavorites();
+  const [activeMenu, setActiveMenu] = useState('dashboard'); // 'dashboard' | 'properties' | 'inquiries' | 'profile' | 'settings'
 
   // Data states
   const [myProperties, setMyProperties] = useState([]);
   const [receivedInquiries, setReceivedInquiries] = useState([]);
   const [sentInquiries, setSentInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Delete Confirmation Modal State
-  const [propertyToDelete, setPropertyToDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
+    let isMounted = true;
+    const loadDashboardData = async () => {
+      try {
+        setLoading(true);
+        const [propRes, receivedRes, sentRes] = await Promise.all([
+          api.get('/properties/mine').catch(() => ({ data: { success: false, data: [] } })),
+          api.get('/inquiries/received').catch(() => ({ data: { success: false, data: [] } })),
+          api.get('/inquiries/mine').catch(() => ({ data: { success: false, data: [] } }))
+        ]);
+
+        if (!isMounted) return;
+
+        if (propRes.data?.success && Array.isArray(propRes.data.data)) {
+          setMyProperties(propRes.data.data);
+        } else {
+          setMyProperties([]);
+        }
+
+        if (receivedRes.data?.success && Array.isArray(receivedRes.data.data)) {
+          setReceivedInquiries(receivedRes.data.data);
+        } else {
+          setReceivedInquiries([]);
+        }
+
+        if (sentRes.data?.success && Array.isArray(sentRes.data.data)) {
+          setSentInquiries(sentRes.data.data);
+        } else {
+          setSentInquiries([]);
+        }
+      } catch (err) {
+        console.warn('Dashboard data fetch warning:', err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
     loadDashboardData();
-  }, [activeTab]);
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  const loadDashboardData = async () => {
+  const handleDeleteProperty = async (propertyId) => {
     try {
-      setLoading(true);
-      if (activeTab === 'listings') {
-        const res = await api.get('/properties/mine');
-        if (res.data.success) setMyProperties(res.data.data);
-      } else if (activeTab === 'received') {
-        const res = await api.get('/inquiries/received');
-        if (res.data.success) setReceivedInquiries(res.data.data);
-      } else if (activeTab === 'sent') {
-        const res = await api.get('/inquiries/mine');
-        if (res.data.success) setSentInquiries(res.data.data);
+      const res = await api.delete(`/properties/${propertyId}`);
+      if (res.data?.success) {
+        setMyProperties((prev) => prev.filter((p) => p._id !== propertyId));
+        setStatusMessage('Property listing removed.');
+        setTimeout(() => setStatusMessage(''), 3000);
       }
     } catch (err) {
-      console.warn('Dashboard load error:', err);
-    } finally {
-      setLoading(false);
+      setStatusMessage(err.response?.data?.error?.message || 'Failed to remove listing.');
     }
   };
 
-  const handleUpdateInquiryStatus = async (inquiryId, newStatus) => {
-    try {
-      const res = await api.patch(`/inquiries/${inquiryId}`, { status: newStatus });
-      if (res.data.success) {
-        setReceivedInquiries((prev) =>
-          prev.map((inq) => (inq._id === inquiryId ? { ...inq, status: newStatus } : inq))
-        );
-      }
-    } catch (err) {
-      alert('Failed to update inquiry status');
-    }
-  };
+  const userName = user?.name || 'User';
+  const userEmail = user?.email || '';
+  const initial = userName.charAt(0).toUpperCase();
 
-  const confirmDeleteProperty = async () => {
-    if (!propertyToDelete) return;
-    try {
-      setDeleting(true);
-      const res = await api.delete(`/properties/${propertyToDelete._id}`);
-      if (res.data.success) {
-        setMyProperties((prev) => prev.filter((p) => p._id !== propertyToDelete._id));
-        setPropertyToDelete(null);
-      }
-    } catch (err) {
-      alert(err.response?.data?.error?.message || 'Failed to delete property');
-    } finally {
-      setDeleting(false);
-    }
+  // Show received inquiries first for owners/agents, plus sent inquiries for seekers
+  const combinedInquiries = [
+    ...receivedInquiries.map((inq) => ({ ...inq, _direction: 'received' })),
+    ...sentInquiries.map((inq) => ({ ...inq, _direction: 'sent' }))
+  ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const formatStatusBadge = (status) => {
+    if (status === 'approved') return { label: 'Approved', cls: 'status-active' };
+    if (status === 'rejected') return { label: 'Rejected', cls: 'status-rejected' };
+    return { label: 'Pending Review', cls: 'status-progress' };
   };
 
   return (
-    <div className="dashboard-page-root">
-      <div className="container" style={{ padding: '3rem 1.5rem' }}>
-        {/* Dashboard Header */}
-        <div className="dashboard-header card">
-          <div className="dashboard-user-info">
-            <div className="large-avatar">{user.name.charAt(0).toUpperCase()}</div>
-            <div>
-              <h1 className="dashboard-welcome">Welcome back, {user.name}</h1>
-              <p className="dashboard-sub">
-                {user.email} • Role: <strong style={{ textTransform: 'capitalize' }}>{user.role}</strong>
-              </p>
+    <div className="dashboard-reference-page-root">
+      <div className="container">
+        <div className="dashboard-reference-layout">
+          {/* 1. LEFT SIDEBAR MENU */}
+          <aside className="dashboard-sidebar-panel card">
+            {/* User Profile Info */}
+            <div className="sidebar-user-header">
+              <div className="sidebar-user-avatar">
+                {initial}
+              </div>
+              <div className="sidebar-user-text">
+                <div className="sidebar-user-name">{userName}</div>
+                <div className="sidebar-user-email">{userEmail}</div>
+              </div>
             </div>
-          </div>
-          <Link to="/add-property" className="btn btn-primary">
-            <PlusCircle size={16} /> List a Property
-          </Link>
-        </div>
 
-        {/* Dashboard Navigation Tabs */}
-        <div className="dashboard-tabs">
-          <button
-            type="button"
-            className={`dash-tab ${activeTab === 'listings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('listings')}
-          >
-            <Home size={18} /> My Properties ({myProperties.length})
-          </button>
-          <button
-            type="button"
-            className={`dash-tab ${activeTab === 'received' ? 'active' : ''}`}
-            onClick={() => setActiveTab('received')}
-          >
-            <MessageSquare size={18} /> Inquiries Received
-          </button>
-          <button
-            type="button"
-            className={`dash-tab ${activeTab === 'sent' ? 'active' : ''}`}
-            onClick={() => setActiveTab('sent')}
-          >
-            <Send size={18} /> Inquiries Sent
-          </button>
-        </div>
+            <hr className="sidebar-divider" />
 
-        {/* Tab 1: My Submitted Properties */}
-        {activeTab === 'listings' && (
-          <div className="dashboard-section">
-            {loading ? (
-              <p>Loading your properties...</p>
-            ) : myProperties.length === 0 ? (
-              <div className="dashboard-empty card">
-                <Home size={36} color="var(--primary)" />
-                <h3>No Properties Submitted Yet</h3>
-                <p>You haven't listed any properties yet. Submit your first rental to reach renters across Maharashtra.</p>
-                <Link to="/add-property" className="btn btn-primary" style={{ marginTop: '1rem' }}>
-                  List Your Property Now
+            {/* Navigation items */}
+            <nav className="sidebar-nav-menu">
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeMenu === 'dashboard' ? 'active' : ''}`}
+                onClick={() => setActiveMenu('dashboard')}
+              >
+                <LayoutDashboard size={18} />
+                <span>Dashboard</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeMenu === 'properties' ? 'active' : ''}`}
+                onClick={() => setActiveMenu('properties')}
+              >
+                <Home size={18} />
+                <span>My Properties</span>
+                <span className="sidebar-badge">{myProperties.length}</span>
+              </button>
+
+              <Link
+                to="/favorites"
+                className="sidebar-nav-item"
+              >
+                <Heart size={18} />
+                <span>Favorites</span>
+                <span className="sidebar-badge">{favoriteCount}</span>
+              </Link>
+
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeMenu === 'inquiries' ? 'active' : ''}`}
+                onClick={() => setActiveMenu('inquiries')}
+              >
+                <MessageSquare size={18} />
+                <span>Inquiries</span>
+                <span className="sidebar-badge">{combinedInquiries.length}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeMenu === 'profile' ? 'active' : ''}`}
+                onClick={() => setActiveMenu('profile')}
+              >
+                <User size={18} />
+                <span>Profile</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeMenu === 'settings' ? 'active' : ''}`}
+                onClick={() => setActiveMenu('settings')}
+              >
+                <Settings size={18} />
+                <span>Settings</span>
+              </button>
+
+              {isAdmin && (
+                <Link to="/admin" className="sidebar-nav-item">
+                  <Shield size={18} />
+                  <span>Moderation Queue</span>
                 </Link>
-              </div>
-            ) : (
-              <div className="my-properties-list">
-                {myProperties.map((prop) => (
-                  <div key={prop._id} className="my-prop-card card">
-                    <img
-                      src={prop.images?.[0]?.url || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80'}
-                      alt={prop.title}
-                      className="my-prop-image"
-                    />
-                    <div className="my-prop-info">
-                      <div className="my-prop-badges">
-                        {prop.status === 'approved' && (
-                          <span className="badge badge-verified">
-                            <CheckCircle2 size={12} /> Approved & Live
-                          </span>
-                        )}
-                        {prop.status === 'pending' && (
-                          <span className="badge badge-unverified" style={{ color: 'var(--warning)', borderColor: 'var(--warning)' }}>
-                            <Clock size={12} /> Under Moderation Review
-                          </span>
-                        )}
-                        {prop.status === 'rejected' && (
-                          <span className="badge" style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger)' }}>
-                            <XCircle size={12} /> Rejected
-                          </span>
-                        )}
-                        {prop.status === 'rented' && (
-                          <span className="badge badge-imported">Rented Out</span>
-                        )}
-                      </div>
+              )}
+            </nav>
 
-                      <h3 className="my-prop-title">{prop.title}</h3>
-                      <p className="my-prop-location">{prop.locality}, {prop.city}</p>
-                      <p className="my-prop-price">{formatCurrency(prop.rent)}/month</p>
-
-                      {prop.rejectionReason && (
-                        <div className="rejection-box">
-                          <strong>Moderation Feedback:</strong> {prop.rejectionReason}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="my-prop-actions">
-                      {prop.status === 'approved' && (
-                        <Link to={`/properties/${prop._id}`} className="btn btn-outline btn-sm">
-                          <Eye size={14} /> View
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ color: 'var(--danger)' }}
-                        onClick={() => setPropertyToDelete(prop)}
-                      >
-                        <Trash2 size={14} /> Delete
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Tab 2: Received Inquiries */}
-        {activeTab === 'received' && (
-          <div className="dashboard-section">
-            {loading ? (
-              <p>Loading inquiries...</p>
-            ) : receivedInquiries.length === 0 ? (
-              <div className="dashboard-empty card">
-                <MessageSquare size={36} color="var(--primary)" />
-                <h3>No Inquiries Received Yet</h3>
-                <p>When seekers send inquiries or request visits for your properties, they will appear right here.</p>
-              </div>
-            ) : (
-              <div className="inquiries-list">
-                {receivedInquiries.map((inq) => (
-                  <div key={inq._id} className="inquiry-card card">
-                    <div className="inquiry-header">
-                      <div>
-                        <h4 className="inquiry-sender">{inq.name}</h4>
-                        <div className="inquiry-contacts">
-                          <a href={`mailto:${inq.email}`}><Mail size={13} /> {inq.email}</a>
-                          {inq.phone && <a href={`tel:${inq.phone}`}><Phone size={13} /> {inq.phone}</a>}
-                        </div>
-                      </div>
-                      <div className="inquiry-meta">
-                        <span className={`badge ${inq.status === 'new' ? 'badge-featured' : 'badge-owner'}`}>
-                          Status: {inq.status}
-                        </span>
-                        <span className="inquiry-date">{formatDate(inq.createdAt)}</span>
-                      </div>
-                    </div>
-
-                    <div className="inquiry-property-ref">
-                      Regarding: <strong>{inq.propertyId?.title || 'Your Rental Property'}</strong> ({inq.propertyId?.city})
-                    </div>
-
-                    {inq.type === 'visit' && (
-                      <div className="visit-requested-tag">
-                        <Calendar size={15} /> Requested In-Person Visit on: <strong>{formatDate(inq.preferredVisitDate)}</strong>
-                      </div>
-                    )}
-
-                    <p className="inquiry-message-text">"{inq.message}"</p>
-
-                    <div className="inquiry-status-actions">
-                      <span>Mark as:</span>
-                      <button
-                        type="button"
-                        className={`status-chip ${inq.status === 'read' ? 'active' : ''}`}
-                        onClick={() => handleUpdateInquiryStatus(inq._id, 'read')}
-                      >
-                        Read
-                      </button>
-                      <button
-                        type="button"
-                        className={`status-chip ${inq.status === 'replied' ? 'active' : ''}`}
-                        onClick={() => handleUpdateInquiryStatus(inq._id, 'replied')}
-                      >
-                        Replied
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Tab 3: Sent Inquiries */}
-        {activeTab === 'sent' && (
-          <div className="dashboard-section">
-            {loading ? (
-              <p>Loading inquiries...</p>
-            ) : sentInquiries.length === 0 ? (
-              <div className="dashboard-empty card">
-                <Send size={36} color="var(--primary)" />
-                <h3>No Inquiries Sent</h3>
-                <p>Inquiries or property visit requests you send to owners will be tracked here.</p>
-              </div>
-            ) : (
-              <div className="inquiries-list">
-                {sentInquiries.map((inq) => (
-                  <div key={inq._id} className="inquiry-card card">
-                    <div className="inquiry-header">
-                      <div>
-                        <h4>To Property Owner: {inq.propertyId?.title || 'Rental Listing'}</h4>
-                        <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                          {inq.propertyId?.locality}, {inq.propertyId?.city}
-                        </p>
-                      </div>
-                      <span className="badge badge-owner">{inq.type === 'visit' ? 'Visit Request' : 'Message'}</span>
-                    </div>
-                    <p className="inquiry-message-text">Your message: "{inq.message}"</p>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                      Sent on {formatDate(inq.createdAt)} • Status: {inq.status}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Delete Confirmation Dialog (ADD-7) */}
-        {propertyToDelete && (
-          <div className="modal-backdrop">
-            <div className="modal-box card">
-              <div className="modal-icon warning-icon">
-                <AlertTriangle size={32} />
-              </div>
-              <h3 className="modal-title">Delete Property Listing?</h3>
-              <p className="modal-text">
-                Are you sure you want to remove <strong>"{propertyToDelete.title}"</strong>? This will remove the listing from Rentogo discovery and map results.
-              </p>
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setPropertyToDelete(null)}
-                  disabled={deleting}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  style={{ backgroundColor: 'var(--danger)', borderColor: 'var(--danger)' }}
-                  onClick={confirmDeleteProperty}
-                  disabled={deleting}
-                >
-                  {deleting ? 'Deleting...' : 'Yes, Delete Listing'}
-                </button>
-              </div>
+            <div className="sidebar-footer-wrap">
+              <button
+                type="button"
+                className="sidebar-logout-btn"
+                onClick={logout}
+              >
+                <LogOut size={16} />
+                <span>Logout</span>
+              </button>
             </div>
-          </div>
-        )}
+          </aside>
+
+          {/* 2. RIGHT MAIN CONTENT AREA */}
+          <main className="dashboard-main-area">
+            {/* Header Greeting */}
+            <div className="dashboard-content-header">
+              <div>
+                <h1 className="dash-title">Dashboard</h1>
+                <p className="dash-welcome-sub">Welcome back, {userName.split(' ')[0]}!</p>
+              </div>
+              <Link to="/add-property" className="btn btn-primary btn-add-prop">
+                <PlusCircle size={16} /> List Your Property
+              </Link>
+            </div>
+
+            {statusMessage && (
+              <div className="form-alert-banner alert-success" role="status">
+                <span>{statusMessage}</span>
+              </div>
+            )}
+
+            {/* 3 STAT CARDS IN A ROW */}
+            {activeMenu === 'dashboard' && (
+              <div className="dash-stats-grid-3">
+                <div className="dash-stat-card card">
+                  <div className="stat-card-top-icon">
+                    <Home size={22} className="stat-icon-color" />
+                  </div>
+                  <div className="stat-number tabular">{myProperties.length}</div>
+                  <div className="stat-label">My Properties</div>
+                </div>
+
+                <div className="dash-stat-card card">
+                  <div className="stat-card-top-icon">
+                    <Heart size={22} className="stat-icon-color" />
+                  </div>
+                  <div className="stat-number tabular">{favoriteCount}</div>
+                  <div className="stat-label">Favorites</div>
+                </div>
+
+                <div className="dash-stat-card card">
+                  <div className="stat-card-top-icon">
+                    <MessageSquare size={22} className="stat-icon-color" />
+                  </div>
+                  <div className="stat-number tabular">{combinedInquiries.length}</div>
+                  <div className="stat-label">Inquiries</div>
+                </div>
+              </div>
+            )}
+
+            {/* INQUIRIES SECTION */}
+            {(activeMenu === 'dashboard' || activeMenu === 'inquiries') && (
+              <section className="dash-card-section card">
+                <div className="dash-section-header-row">
+                  <h2 className="dash-section-title">
+                    {activeMenu === 'inquiries' ? 'All Inquiries' : 'Recent Inquiries'}
+                  </h2>
+                  {activeMenu === 'dashboard' && combinedInquiries.length > 0 && (
+                    <button
+                      type="button"
+                      className="dash-view-all-link"
+                      onClick={() => setActiveMenu('inquiries')}
+                    >
+                      View all &rarr;
+                    </button>
+                  )}
+                </div>
+
+                {loading ? (
+                  <p style={{ color: 'var(--ink-2)', fontSize: '14px' }}>Loading inquiries...</p>
+                ) : combinedInquiries.length === 0 ? (
+                  <p style={{ color: 'var(--ink-2)', fontSize: '14px' }}>
+                    No inquiries yet. Explore rentals or list a property to connect directly.
+                  </p>
+                ) : (
+                  <div className="dash-inquiries-list">
+                    {(activeMenu === 'dashboard' ? combinedInquiries.slice(0, 5) : combinedInquiries).map((inq) => {
+                      const propTitle = inq.propertyId?.title || 'Rental Property';
+                      const propLoc = inq.propertyId
+                        ? [inq.propertyId.locality, inq.propertyId.city].filter(Boolean).join(', ')
+                        : 'Maharashtra';
+                      const thumbUrl =
+                        inq.propertyId?.images?.[0]?.url ||
+                        'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=200&q=80';
+
+                      return (
+                        <div key={`${inq._direction}-${inq._id}`} className="inquiry-item-row">
+                          <img
+                            src={thumbUrl}
+                            alt={propTitle}
+                            className="inquiry-item-thumb"
+                          />
+                          <div className="inquiry-item-text">
+                            <div className="inquiry-item-title">{propTitle}</div>
+                            <div className="inquiry-item-loc">
+                              {propLoc} &bull; {inq._direction === 'received' ? `From ${inq.name}` : 'Sent by you'}
+                            </div>
+                            <div className="inquiry-item-time">
+                              <Clock size={12} /> {formatDate(inq.createdAt)}
+                            </div>
+                          </div>
+                          <div className="inquiry-item-status-wrap">
+                            <span className={`status-pill ${inq.status === 'replied' ? 'status-active' : inq.status === 'read' ? 'status-progress' : 'status-new'}`}>
+                              {inq.status === 'replied' ? 'Replied' : inq.status === 'read' ? 'Read' : 'New'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* MY PROPERTIES SECTION */}
+            {(activeMenu === 'dashboard' || activeMenu === 'properties') && (
+              <section className="dash-card-section card">
+                <div className="dash-section-header-row">
+                  <h2 className="dash-section-title">My Properties</h2>
+                  <Link to="/add-property" className="dash-view-all-link">
+                    + Add New
+                  </Link>
+                </div>
+
+                {loading ? (
+                  <p style={{ color: 'var(--ink-2)', fontSize: '14px' }}>Loading properties...</p>
+                ) : myProperties.length === 0 ? (
+                  <div style={{ padding: '12px 0', color: 'var(--ink-2)', fontSize: '14px' }}>
+                    You haven&apos;t listed any properties yet.{' '}
+                    <Link to="/add-property" style={{ color: 'var(--brand)', fontWeight: 600 }}>
+                      List your first property
+                    </Link>
+                    .
+                  </div>
+                ) : (
+                  <div className="dash-properties-list">
+                    {myProperties.map((prop) => {
+                      const badge = formatStatusBadge(prop.status);
+                      return (
+                        <div key={prop._id} className="dash-prop-item-row">
+                          <img
+                            src={prop.images?.[0]?.url || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80'}
+                            alt={prop.title}
+                            className="dash-prop-thumb"
+                          />
+                          <div className="dash-prop-info">
+                            <div className="dash-prop-title">{prop.title}</div>
+                            <div className="dash-prop-meta">
+                              <MapPin size={13} /> {prop.locality}, {prop.city}
+                            </div>
+                            <div className="dash-prop-rent tabular">
+                              {formatCurrency(prop.rent)} <span style={{ fontSize: '12px', color: 'var(--ink-2)', fontWeight: 400 }}>/month</span>
+                            </div>
+                          </div>
+                          <div className="dash-prop-actions">
+                            <span className={`status-pill ${badge.cls}`}>{badge.label}</span>
+                            <Link to={`/properties/${prop._id}`} className="btn btn-outline btn-sm">
+                              <Eye size={14} /> View
+                            </Link>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              style={{ color: 'var(--danger)' }}
+                              onClick={() => handleDeleteProperty(prop._id)}
+                              aria-label={`Remove ${prop.title}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* PROFILE & SETTINGS SECTIONS */}
+            {(activeMenu === 'profile' || activeMenu === 'settings') && (
+              <section className="dash-card-section card">
+                <div className="dash-section-header-row">
+                  <h2 className="dash-section-title">
+                    {activeMenu === 'profile' ? 'Account Profile' : 'Account Settings'}
+                  </h2>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '14.5px', color: 'var(--ink)' }}>
+                  <div><strong>Name:</strong> {userName}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Mail size={15} /> <strong>Email:</strong> {userEmail}
+                  </div>
+                  {user?.phone && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Phone size={15} /> <strong>Phone:</strong> {user.phone}
+                    </div>
+                  )}
+                  <div><strong>Role:</strong> {user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'User'}</div>
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
       </div>
     </div>
   );

@@ -525,9 +525,10 @@ export const seedDatabase = async () => {
     ];
 
     await Property.insertMany(propertiesData);
-    console.log(`✅ Successfully seeded database with ${propertiesData.length} authentic Maharashtra properties and default accounts!`);
-    console.log(`🔑 Admin Credentials: ${env.ADMIN_SEED_EMAIL} / ${env.ADMIN_SEED_PASSWORD}`);
-    console.log(`🔑 Demo User Credentials: tenant@example.com / Rentogo@123`);
+    if (env.NODE_ENV === 'development') {
+      console.log(`✅ Successfully seeded database with ${propertiesData.length} authentic Maharashtra properties.`);
+      console.log(`ℹ️ Seed accounts initialized: ${env.ADMIN_SEED_EMAIL} (Admin) & tenant@example.com (User).`);
+    }
   } catch (err) {
     console.error('❌ Database seeding failed:', err.message);
   }

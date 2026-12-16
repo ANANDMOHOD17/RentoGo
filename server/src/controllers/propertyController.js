@@ -27,23 +27,26 @@ export const getProperties = async (req, res, next) => {
     // Filter by approved status for general public searches
     const filter = { status: 'approved' };
 
-    // Text search
+    // Text search (sanitize user input to prevent regex injection / ReDoS)
+    const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
     if (q) {
+      const safeQ = escapeRegex(q.trim());
       filter.$or = [
-        { title: { $regex: q, $options: 'i' } },
-        { locality: { $regex: q, $options: 'i' } },
-        { city: { $regex: q, $options: 'i' } },
-        { address: { $regex: q, $options: 'i' } },
-        { postalCode: { $regex: q, $options: 'i' } }
+        { title: { $regex: safeQ, $options: 'i' } },
+        { locality: { $regex: safeQ, $options: 'i' } },
+        { city: { $regex: safeQ, $options: 'i' } },
+        { address: { $regex: safeQ, $options: 'i' } },
+        { postalCode: { $regex: safeQ, $options: 'i' } }
       ];
     }
 
     if (city) {
-      filter.city = { $regex: `^${city.trim()}$`, $options: 'i' };
+      filter.city = { $regex: `^${escapeRegex(city.trim())}$`, $options: 'i' };
     }
 
     if (locality) {
-      filter.locality = { $regex: locality.trim(), $options: 'i' };
+      filter.locality = { $regex: escapeRegex(locality.trim()), $options: 'i' };
     }
 
     if (postalCode) {
@@ -172,7 +175,8 @@ export const getPropertyById = async (req, res, next) => {
 
     const viewerUserId = req.user ? req.user._id : null;
     const isViewerAdmin = req.user && req.user.role === 'admin';
-    const isOwner = viewerUserId && property.ownerId && property.ownerId._id.toString() === viewerUserId.toString();
+    const ownerIdVal = property.ownerId ? (property.ownerId._id || property.ownerId).toString() : null;
+    const isOwner = Boolean(viewerUserId && ownerIdVal && ownerIdVal === viewerUserId.toString());
 
     // If listing is not approved, only owner or admin can view it
     if (property.status !== 'approved' && !isOwner && !isViewerAdmin) {
@@ -187,7 +191,7 @@ export const getPropertyById = async (req, res, next) => {
 
     return res.json({
       success: true,
-      data: property.toPublicJSON(viewerUserId, isViewerAdmin)
+      data: property.toPublicJSON(viewerUserId, isViewerAdmin, { includeMapLocation: false })
     });
   } catch (error) {
     next(error);
@@ -319,7 +323,10 @@ export const deleteProperty = async (req, res, next) => {
 
 export const getMyProperties = async (req, res, next) => {
   try {
-    const properties = await Property.find({ ownerId: req.user._id }).sort({ createdAt: -1 });
+    const properties = await Property.find({
+      ownerId: req.user._id,
+      status: { $ne: 'removed' }
+    }).sort({ createdAt: -1 });
     return res.json({
       success: true,
       data: properties.map((p) => p.toPublicJSON(req.user._id, true))

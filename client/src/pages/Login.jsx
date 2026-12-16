@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { LogIn, AlertCircle, KeyRound, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { sanitizeRedirectUrl } from '../utils/sanitize.js';
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -13,9 +14,10 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Return URL after login
+  // Return URL after login - strictly sanitized against Open Redirects
   const queryParams = new URLSearchParams(location.search);
-  const returnUrl = queryParams.get('returnUrl') || '/';
+  const rawReturnUrl = queryParams.get('returnUrl');
+  const returnUrl = sanitizeRedirectUrl(rawReturnUrl, '/');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,10 +43,10 @@ export const Login = () => {
     <div className="auth-page-root">
       <div className="auth-card card">
         <div className="auth-header">
-          <div className="brand-icon" style={{ margin: '0 auto 1rem' }}>
-            <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
-              <path d="M12 3L2 11V21H8V15H16V21H22V11L12 3Z" fill="currentColor"/>
-              <circle cx="12" cy="9.5" r="2" fill="#D97706"/>
+          <div className="brand-glyph-circle" style={{ margin: '0 auto 1rem', width: '42px', height: '42px' }} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
           </div>
           <h1 className="auth-title">Welcome Back</h1>
@@ -125,7 +127,10 @@ export const Login = () => {
 
         <div className="auth-footer">
           Don't have an account yet?{' '}
-          <Link to="/register" className="auth-switch-link">
+          <Link
+            to={rawReturnUrl ? `/register?returnUrl=${encodeURIComponent(returnUrl)}` : '/register'}
+            className="auth-switch-link"
+          >
             Create an Account
           </Link>
         </div>

@@ -9,14 +9,31 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const isProd = process.env.NODE_ENV === 'production';
+const rawJwtSecret = process.env.JWT_SECRET;
+const DEFAULT_DEV_JWT_SECRET = 'rentogo-development-super-secret-key-change-in-prod-2026';
+
+// Validate production secrets strictly
+if (isProd) {
+  if (!rawJwtSecret || rawJwtSecret === DEFAULT_DEV_JWT_SECRET) {
+    throw new Error('CRITICAL SECURITY ERROR: In production, JWT_SECRET must be explicitly set and cannot use the default development secret.');
+  }
+  if (rawJwtSecret.length < 32) {
+    throw new Error('CRITICAL SECURITY ERROR: In production, JWT_SECRET must be at least 32 characters long.');
+  }
+  if (process.env.ADMIN_SEED_PASSWORD === 'Admin@Rentogo2026') {
+    throw new Error('CRITICAL SECURITY ERROR: Default admin seed password cannot be used in production.');
+  }
+}
+
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: parseInt(process.env.PORT || '5000', 10),
   CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   MONGODB_URI: process.env.MONGODB_URI || '',
-  JWT_SECRET: process.env.JWT_SECRET || 'rentogo-development-super-secret-key-change-in-prod-2026',
+  JWT_SECRET: rawJwtSecret || DEFAULT_DEV_JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
-  COOKIE_SECURE: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production',
+  COOKIE_SECURE: process.env.COOKIE_SECURE === 'true' || isProd,
   COOKIE_SAMESITE: process.env.COOKIE_SAMESITE || 'lax',
 
   // Geocoding

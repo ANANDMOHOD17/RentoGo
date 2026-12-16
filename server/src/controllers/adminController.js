@@ -8,18 +8,21 @@ export const getModerationQueue = async (req, res, next) => {
   try {
     const { status = 'pending', page = 1, limit = 20 } = req.query;
 
+    const safePage = Math.max(1, parseInt(page, 10) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+
     const filter = {};
     if (status && status !== 'all') {
       filter.status = status;
     }
 
-    const skip = (parseInt(page, 10) - 1) * parseInt(limit, 10);
+    const skip = (safePage - 1) * safeLimit;
 
     const [properties, total] = await Promise.all([
       Property.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit, 10))
+        .limit(safeLimit)
         .populate('ownerId', 'name email phone role'),
       Property.countDocuments(filter)
     ]);
@@ -28,10 +31,10 @@ export const getModerationQueue = async (req, res, next) => {
       success: true,
       data: properties,
       meta: {
-        page: parseInt(page, 10),
-        limit: parseInt(limit, 10),
+        page: safePage,
+        limit: safeLimit,
         total,
-        totalPages: Math.ceil(total / parseInt(limit, 10))
+        totalPages: Math.ceil(total / safeLimit)
       }
     });
   } catch (error) {
