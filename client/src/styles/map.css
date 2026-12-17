@@ -8,20 +8,15 @@
   height: 100vh;
   margin-top: -88px; /* Sit seamlessly behind floating glass navbar */
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .discovery-page-root.is-map-collapsed {
   height: auto;
   min-height: calc(100vh - 88px);
   margin-top: 0;
-  padding: 24px;
+  padding: 24px 0 40px;
   overflow: visible;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: var(--max-width);
-  margin-left: auto;
-  margin-right: auto;
 }
 
 /* Full-Viewport Leaflet Map Behind Everything */
@@ -44,35 +39,78 @@
   z-index: 1;
 }
 
+/* Aligned Floating Overlay Shell (matches floating navbar bounds & >= 16px top gap) */
+.discovery-overlay-shell {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: calc(var(--max-width) + 48px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 104px 24px 20px;
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 18px;
+  pointer-events: none;
+}
+
+.discovery-overlay-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.discovery-page-root.is-map-collapsed .discovery-overlay-shell {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px;
+  height: auto;
+  gap: 18px;
+  pointer-events: auto;
+}
+
+.discovery-page-root.is-map-collapsed .discovery-overlay-right {
+  order: -1;
+  height: auto;
+}
+
 /* Keep Leaflet controls clear of floating glass panels on desktop */
 @media (min-width: 901px) {
   .discovery-page-root .leaflet-top.leaflet-left {
     top: auto;
     bottom: 24px;
-    left: 428px;
+    left: max(432px, calc(50% - 200px));
   }
 }
 
-/* Left Floating Glass Column (390px wide, scrollable) */
+/* Left Floating Glass Column (390px wide, scrollable vertically only) */
 .results-panel {
-  position: absolute;
-  top: 106px;
-  left: 20px;
-  bottom: 20px;
-  width: 390px;
-  z-index: 20;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
   border-radius: 36px;
   padding: 18px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   gap: 14px;
+  pointer-events: auto;
 }
 
 .discovery-page-root.is-map-collapsed .results-panel {
-  position: static;
   width: 100%;
   height: auto;
+  max-height: none;
   overflow: visible;
 }
 
@@ -98,32 +136,36 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.results-card-slot {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .discovery-page-root.is-map-collapsed .properties-results-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
 @media (max-width: 1080px) {
   .discovery-page-root.is-map-collapsed .properties-results-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Top-Right Floating Glass Filter Bar */
 .discovery-top-right-filters {
-  position: absolute;
-  top: 106px;
-  left: 428px;
-  right: 20px;
-  z-index: 25;
+  width: 100%;
+  min-width: 0;
   pointer-events: none;
 }
 
 .discovery-page-root.is-map-collapsed .discovery-top-right-filters {
-  position: static;
   width: 100%;
 }
 
@@ -354,9 +396,8 @@
 /* Search This Area & Reset Map Controls */
 .search-area-btn {
   position: absolute;
-  top: 230px;
-  left: calc(50% + 195px);
-  transform: translateX(-50%);
+  bottom: 78px;
+  left: max(432px, calc(50% - 200px));
   z-index: 22;
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
@@ -379,13 +420,13 @@
 .search-area-btn:hover {
   background: var(--burgundy-primary);
   color: #FFFFFF;
-  transform: translateX(-50%) translateY(-2px);
+  transform: translateY(-2px);
 }
 
 .reset-map-btn {
   position: absolute;
   bottom: 24px;
-  left: 484px;
+  left: calc(max(432px, calc(50% - 200px)) + 52px);
   z-index: 22;
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
@@ -410,17 +451,19 @@
 
 /* Bottom-Right Floating Glass Preview Card (clear of map attribution) */
 .map-selected-preview-card {
-  position: absolute;
-  bottom: 34px;
-  right: 20px;
+  position: relative;
+  align-self: flex-end;
+  margin-bottom: 14px;
   width: 348px;
-  z-index: 24;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: 26px;
   padding: 14px;
   display: flex;
   align-items: center;
   gap: 14px;
   border: 1.5px solid var(--champagne-accent);
+  pointer-events: auto;
 }
 
 .preview-dismiss-btn {
@@ -666,21 +709,42 @@
     gap: 14px;
   }
 
+  .discovery-overlay-shell {
+    display: contents;
+  }
+
+  .discovery-overlay-right {
+    display: contents;
+  }
+
   .discovery-top-right-filters,
   .results-panel,
   .map-selected-preview-card {
     position: static;
     width: 100%;
-    left: auto;
-    right: auto;
-    top: auto;
-    bottom: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    margin-bottom: 0;
   }
 
   .results-panel {
     border-radius: 26px;
     padding: 14px;
     overflow: visible;
+    order: 3;
+  }
+
+  .discovery-top-right-filters {
+    order: 1;
+  }
+
+  .discovery-map-backdrop {
+    order: 2;
+  }
+
+  .map-selected-preview-card {
+    order: 4;
   }
 
   .filter-bar-liquid {
@@ -697,6 +761,13 @@
   .filter-chip-select,
   .filter-chip-btn {
     width: 100%;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .filter-chip-search {
+    min-height: 44px;
+    height: 44px;
   }
 
   .desktop-map-toggle {
@@ -749,7 +820,13 @@
 
   .search-area-btn {
     top: 14px;
+    bottom: auto;
     left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .search-area-btn:hover {
+    transform: translateX(-50%) translateY(-2px);
   }
 
   .reset-map-btn {
