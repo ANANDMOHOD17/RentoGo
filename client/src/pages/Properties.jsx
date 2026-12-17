@@ -1,18 +1,18 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Map, List, ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Map, List, ChevronLeft, ChevronRight, ArrowUpRight, Bed, Bath, Maximize2, X } from 'lucide-react';
 import api from '../services/api.js';
 import PropertyCard from '../components/PropertyCard.jsx';
 import PropertyMap from '../components/PropertyMap.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import PropertyGridSkeleton from '../components/LoadingSkeleton.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { formatCurrency } from '../utils/formatters.js';
 import { fallbackProperties, toGuestFallbackProperty } from '../utils/fallbackProperties.js';
 
 export const Properties = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Extract query filters from URL
   const filters = {
     q: searchParams.get('q') || '',
     city: searchParams.get('city') || '',
@@ -38,10 +38,10 @@ export const Properties = () => {
 
   // Map & Card Synchronization State
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
+  const [previewDismissed, setPreviewDismissed] = useState(false);
   const [mapCollapsed, setMapCollapsed] = useState(false);
   const [mobileViewMode, setMobileViewMode] = useState('list'); // 'list' | 'map'
 
-  // Fetch properties from backend
   const fetchProperties = useCallback(async () => {
     try {
       setLoading(true);
@@ -70,7 +70,6 @@ export const Properties = () => {
         setMeta(res.data.meta);
       }
     } catch (err) {
-      // Only fall back to curated preview listings if backend API is unreachable (e.g., static hosting demo)
       if (!err.response) {
         let filtered = fallbackProperties.map(toGuestFallbackProperty);
 
@@ -123,7 +122,24 @@ export const Properties = () => {
     fetchProperties();
   }, [fetchProperties]);
 
-  // Update query params in URL
+  // Keep selected property synchronized with current results
+  useEffect(() => {
+    if (properties.length === 0) {
+      setSelectedPropertyId(null);
+      return;
+    }
+    const stillExists = properties.some((p) => p._id === selectedPropertyId);
+    if (!stillExists) {
+      setSelectedPropertyId(properties[0]._id);
+      setPreviewDismissed(false);
+    }
+  }, [properties, selectedPropertyId]);
+
+  const selectedProperty = useMemo(
+    () => properties.find((p) => p._id === selectedPropertyId) || null,
+    [properties, selectedPropertyId]
+  );
+
   const handleFilterChange = (newFilters) => {
     const updated = new URLSearchParams(searchParams);
 
@@ -146,14 +162,11 @@ export const Properties = () => {
     handleFilterChange({ bbox: bboxString, page: 1 });
   };
 
-  // Sync marker click to scroll corresponding card into view
   const handleSelectPropertyFromMap = (propertyId) => {
     setSelectedPropertyId(propertyId);
-    if (mobileViewMode === 'map') {
-      setMobileViewMode('list');
-    }
+    setPreviewDismissed(false);
     const cardEl = document.getElementById(`property-card-${propertyId}`);
-    if (cardEl) {
+    if (cardEl && mobileViewMode === 'list') {
       cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
@@ -166,109 +179,187 @@ export const Properties = () => {
   };
 
   return (
-    <div className={`discovery-page-root ${mobileViewMode === 'map' ? 'view-mode-map' : 'view-mode-list'}`}>
-      {/* Mobile Map / List Toggle Floating Bar */}
-      <div className="mobile-view-toggle mobile-only">
-        <button
-          type="button"
-          className={`toggle-view-btn ${mobileViewMode === 'list' ? 'active' : ''}`}
-          onClick={() => setMobileViewMode('list')}
-        >
-          <List size={16} /> List View
-        </button>
-        <button
-          type="button"
-          className={`toggle-view-btn ${mobileViewMode === 'map' ? 'active' : ''}`}
-          onClick={() => setMobileViewMode('map')}
-        >
-          <Map size={16} /> Map View
-        </button>
-      </div>
-
-      <div className="discovery-layout">
-        {/* Left Panel: Filters & Property Cards */}
-        <div className={`results-panel ${mapCollapsed ? 'expanded' : ''}`}>
-          {/* Filter Bar with Search, Type, Price, Beds, Pills, Count, and Map Toggle */}
-          <FilterBar
-            filters={filters}
-            onChange={handleFilterChange}
-            onClearAll={handleClearAll}
-            totalCount={meta.total || properties.length}
-            onToggleMap={(visible) => setMapCollapsed(!visible)}
-            mapVisible={!mapCollapsed}
-          />
-
-          {/* Results State Handling */}
-          {loading ? (
-            <PropertyGridSkeleton count={6} />
-          ) : error ? (
-            <EmptyState
-              title="Failed to Load Properties"
-              message={error}
-              actionLabel="Try Again"
-              onAction={fetchProperties}
-            />
-          ) : properties.length === 0 ? (
-            <EmptyState
-              title="No properties match your search"
-              message="Try broadening your rent range, removing specific filters, or zooming out on the map."
-              onAction={handleClearAll}
-            />
-          ) : (
-            <>
-              {/* Properties Cards Grid */}
-              <div className="properties-results-grid">
-                {properties.map((property) => (
-                  <PropertyCard
-                    key={property._id}
-                    property={property}
-                    isSelected={selectedPropertyId === property._id}
-                    onMouseEnter={() => setSelectedPropertyId(property._id)}
-                    onMouseLeave={() => setSelectedPropertyId(null)}
-                  />
-                ))}
-              </div>
-
-              {/* Pagination Controls */}
-              {meta.totalPages > 1 && (
-                <div className="pagination-bar">
-                  <button
-                    type="button"
-                    className="pagination-btn"
-                    onClick={() => changePage(meta.page - 1)}
-                    disabled={meta.page <= 1}
-                  >
-                    <ChevronLeft size={16} /> Previous
-                  </button>
-
-                  <span className="pagination-info">
-                    Page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong>
-                  </span>
-
-                  <button
-                    type="button"
-                    className="pagination-btn"
-                    onClick={() => changePage(meta.page + 1)}
-                    disabled={meta.page >= meta.totalPages}
-                  >
-                    Next <ChevronRight size={16} />
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Right Panel: Interactive Map */}
-        {!mapCollapsed && (
+    <div
+      className={`discovery-page-root ${mobileViewMode === 'map' ? 'view-mode-map' : 'view-mode-list'} ${
+        mapCollapsed ? 'is-map-collapsed' : ''
+      }`}
+    >
+      {/* Full-Viewport Leaflet Map Behind Everything */}
+      {!mapCollapsed && (
+        <div className="discovery-map-backdrop">
           <PropertyMap
             properties={properties}
             selectedPropertyId={selectedPropertyId}
             onSelectProperty={handleSelectPropertyFromMap}
             onSearchArea={handleSearchArea}
           />
-        )}
+        </div>
+      )}
+
+      {/* Mobile Map / List Toggle Floating Bar */}
+      <div className="mobile-view-toggle mobile-only glass-strong">
+        <button
+          type="button"
+          className={`toggle-view-btn ${mobileViewMode === 'list' ? 'active' : ''}`}
+          onClick={() => setMobileViewMode('list')}
+        >
+          <List size={16} /> List
+        </button>
+        <button
+          type="button"
+          className={`toggle-view-btn ${mobileViewMode === 'map' ? 'active' : ''}`}
+          onClick={() => setMobileViewMode('map')}
+        >
+          <Map size={16} /> Map
+        </button>
       </div>
+
+      {/* Top-Right Floating Glass Filter Bar */}
+      <div className="discovery-top-right-filters">
+        <FilterBar
+          filters={filters}
+          onChange={handleFilterChange}
+          onClearAll={handleClearAll}
+          totalCount={meta.total ?? properties.length}
+          onToggleMap={(visible) => setMapCollapsed(!visible)}
+          mapVisible={!mapCollapsed}
+        />
+      </div>
+
+      {/* Left Floating Glass Column (390px wide, scrollable) */}
+      <aside className="results-panel glass" aria-label="Property search results">
+        <div className="results-panel-header">
+          <span className="results-count-headline">
+            <strong>{meta.total ?? properties.length}</strong> properties found
+          </span>
+        </div>
+
+        {loading ? (
+          <PropertyGridSkeleton count={4} />
+        ) : error ? (
+          <EmptyState
+            title="Failed to Load Properties"
+            message={error}
+            actionLabel="Try Again"
+            onAction={fetchProperties}
+          />
+        ) : properties.length === 0 ? (
+          <EmptyState
+            title="No properties match your search"
+            message="Try broadening your rent range, removing specific filters, or zooming out on the map."
+            onAction={handleClearAll}
+          />
+        ) : (
+          <>
+            <div className="properties-results-grid">
+              {properties.map((property) => (
+                <div
+                  key={property._id}
+                  onClick={() => {
+                    setSelectedPropertyId(property._id);
+                    setPreviewDismissed(false);
+                  }}
+                >
+                  <PropertyCard
+                    property={property}
+                    isSelected={selectedPropertyId === property._id}
+                    onMouseEnter={() => {
+                      setSelectedPropertyId(property._id);
+                      setPreviewDismissed(false);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {meta.totalPages > 1 && (
+              <div className="pagination-bar">
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  onClick={() => changePage(meta.page - 1)}
+                  disabled={meta.page <= 1}
+                >
+                  <ChevronLeft size={16} /> Previous
+                </button>
+
+                <span className="pagination-info">
+                  Page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong>
+                </span>
+
+                <button
+                  type="button"
+                  className="pagination-btn"
+                  onClick={() => changePage(meta.page + 1)}
+                  disabled={meta.page >= meta.totalPages}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </aside>
+
+      {/* Bottom-Right Floating Glass Preview Card of Selected Property */}
+      {!mapCollapsed && selectedProperty && !previewDismissed && (
+        <div className="map-selected-preview-card glass-strong" role="region" aria-label="Selected property preview">
+          <button
+            type="button"
+            className="preview-dismiss-btn"
+            onClick={() => setPreviewDismissed(true)}
+            aria-label="Close property preview"
+          >
+            <X size={15} />
+          </button>
+
+          <img
+            src={
+              selectedProperty.images?.[0]?.url ||
+              'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80'
+            }
+            alt={selectedProperty.title}
+            className="preview-card-thumb"
+          />
+
+          <div className="preview-card-body">
+            <div className="preview-card-price tabular">
+              {formatCurrency(selectedProperty.rent)}
+              <span>/mo</span>
+            </div>
+            <h3 className="preview-card-title" title={selectedProperty.title}>
+              {selectedProperty.title}
+            </h3>
+            <p className="preview-card-loc">
+              {selectedProperty.locality ? `${selectedProperty.locality}, ` : ''}
+              {selectedProperty.city}
+            </p>
+            <div className="preview-card-specs tabular">
+              {selectedProperty.bedrooms !== null && selectedProperty.bedrooms !== undefined && (
+                <span>
+                  <Bed size={12} aria-hidden="true" /> {selectedProperty.bedrooms} bd
+                </span>
+              )}
+              {selectedProperty.bathrooms !== null && selectedProperty.bathrooms !== undefined && (
+                <span>
+                  <Bath size={12} aria-hidden="true" /> {selectedProperty.bathrooms} ba
+                </span>
+              )}
+              {selectedProperty.area && (
+                <span>
+                  <Maximize2 size={11} aria-hidden="true" /> {selectedProperty.area} {selectedProperty.areaUnit || 'sqft'}
+                </span>
+              )}
+            </div>
+            <Link
+              to={`/properties/${selectedProperty._id}`}
+              className="btn btn-primary btn-sm preview-view-details-btn"
+            >
+              View details <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

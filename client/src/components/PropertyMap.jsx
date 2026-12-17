@@ -99,8 +99,8 @@ export const PropertyMap = ({
       const customIcon = L.divIcon({
         className: 'rentogo-custom-div-icon',
         html: `<div class="rentogo-marker-pill ${isSelected ? 'active' : ''}">${compactPrice}</div>`,
-        iconSize: [52, 28],
-        iconAnchor: [26, 14]
+        iconSize: [64, 30],
+        iconAnchor: [32, 15]
       });
 
       const marker = L.marker([lat, lng], { icon: customIcon });

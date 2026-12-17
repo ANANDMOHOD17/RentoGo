@@ -9,13 +9,13 @@ import {
   ShieldCheck,
   MapPin,
   MessageSquare,
-  LockKeyhole,
-  Sparkles
+  LockKeyhole
 } from 'lucide-react';
 import api from '../services/api.js';
 import PropertyCard from '../components/PropertyCard.jsx';
 import PropertyGridSkeleton from '../components/LoadingSkeleton.jsx';
 import SearchPanel from '../components/SearchPanel.jsx';
+import { formatCurrency } from '../utils/formatters.js';
 import { fallbackProperties, toGuestFallbackProperty } from '../utils/fallbackProperties.js';
 
 const popularLocations = [
@@ -47,24 +47,24 @@ const popularLocations = [
 
 const whyChooseItems = [
   {
-    icon: <ShieldCheck size={22} />,
+    icon: <ShieldCheck size={20} />,
     title: 'Verified Rental Listings',
-    desc: 'Every submitted property goes through moderation checks for authentic photos, rent clarity, and accurate details.'
+    desc: 'Every submitted property goes through moderation checks for authentic photos and rent clarity.'
   },
   {
-    icon: <MapPin size={22} />,
+    icon: <MapPin size={20} />,
     title: 'Map-First Discovery',
-    desc: 'Explore properties visually with interactive coordinates, price markers, and bounding-box neighborhood search.'
+    desc: 'Explore properties visually with interactive coordinates, glass price pills, and area search.'
   },
   {
-    icon: <LockKeyhole size={22} />,
+    icon: <LockKeyhole size={20} />,
     title: 'Protected Owner Privacy',
-    desc: 'Browse freely as a guest, and unlock complete street addresses and owner contact details once you sign in.'
+    desc: 'Browse freely as a guest, and unlock complete street addresses and owner contacts after sign in.'
   },
   {
-    icon: <MessageSquare size={22} />,
+    icon: <MessageSquare size={20} />,
     title: 'Direct Owner Connect',
-    desc: 'Send rental inquiries or schedule in-person property visits directly with verified owners and agents.'
+    desc: 'Send rental inquiries or schedule in-person visits directly with verified owners and agents.'
   }
 ];
 
@@ -79,16 +79,16 @@ export const Home = () => {
       try {
         setLoading(true);
         const [propRes, statsRes] = await Promise.all([
-          api.get('/properties?limit=4&sort=newest').catch(() => ({ data: { success: false, data: [] } })),
+          api.get('/properties?limit=6&sort=newest').catch(() => ({ data: { success: false, data: [] } })),
           api.get('/properties/city-stats').catch(() => ({ data: { success: false, data: [] } }))
         ]);
 
         if (!isMounted) return;
 
         if (propRes.data?.success && Array.isArray(propRes.data.data) && propRes.data.data.length > 0) {
-          setFeaturedProperties(propRes.data.data.slice(0, 4));
+          setFeaturedProperties(propRes.data.data.slice(0, 6));
         } else {
-          setFeaturedProperties(fallbackProperties.slice(0, 4).map(toGuestFallbackProperty));
+          setFeaturedProperties(fallbackProperties.slice(0, 3).map(toGuestFallbackProperty));
         }
 
         if (statsRes.data?.success && Array.isArray(statsRes.data.data)) {
@@ -103,7 +103,7 @@ export const Home = () => {
       } catch (err) {
         console.warn('Failed to load homepage data, using curated listings:', err.message);
         if (isMounted) {
-          setFeaturedProperties(fallbackProperties.slice(0, 4).map(toGuestFallbackProperty));
+          setFeaturedProperties(fallbackProperties.slice(0, 3).map(toGuestFallbackProperty));
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -116,96 +116,88 @@ export const Home = () => {
     };
   }, []);
 
-  // Lightweight scroll reveal for sections
-  useEffect(() => {
-    const sections = document.querySelectorAll('.reveal-section');
-    if (!('IntersectionObserver' in window)) {
-      sections.forEach((s) => s.classList.add('is-visible'));
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, [loading]);
-
   const propertyCategories = [
-    { type: 'apartment', label: 'Apartments', desc: 'Modern living spaces', icon: <Building2 size={24} strokeWidth={1.8} /> },
-    { type: 'house', label: 'Houses', desc: 'Independent homes', icon: <HouseIcon size={24} strokeWidth={1.8} /> },
-    { type: 'studio', label: 'Studios', desc: 'Compact & cozy', icon: <Compass size={24} strokeWidth={1.8} /> },
-    { type: 'room', label: 'Rooms', desc: 'Affordable & flexible', icon: <BedDouble size={24} strokeWidth={1.8} /> }
+    { type: 'apartment', label: 'Apartments', desc: 'Modern living spaces', icon: <Building2 size={22} strokeWidth={1.8} /> },
+    { type: 'house', label: 'Houses', desc: 'Independent homes', icon: <HouseIcon size={22} strokeWidth={1.8} /> },
+    { type: 'studio', label: 'Studios', desc: 'Compact & cozy', icon: <Compass size={22} strokeWidth={1.8} /> },
+    { type: 'room', label: 'Rooms', desc: 'Affordable & flexible', icon: <BedDouble size={22} strokeWidth={1.8} /> }
   ];
+
+  // Real listing prices only for floating decorative hero pills
+  const floatingHeroPrices = featuredProperties.slice(0, 3);
 
   return (
     <div className="home-page-root">
-      {/* 1. IMMERSIVE ARCHITECTURAL HERO SECTION + FLOATING SEARCH PANEL */}
-      <section className="hero-immersive-section">
-        <div className="container">
-          <div className="hero-immersive-frame">
-            {/* Architectural Background Image with subtle slow motion */}
-            <div className="hero-bg-media" aria-hidden="true">
-              <img
-                src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1800&q=85"
-                alt="Luxury modern residential villa architecture"
-                className="hero-bg-photo"
-              />
-              <div className="hero-gradient-overlay" />
-            </div>
+      {/* 1. LIQUID GLASS HERO + OVERLAPPING SEARCH PILL */}
+      <section className="hero-liquid-section">
+        <div className="container hero-liquid-stage">
+          {/* Decorative floating glass price pills (real listing prices only, wide screens) */}
+          {floatingHeroPrices.map((prop, idx) => (
+            <Link
+              key={prop._id}
+              to={`/properties/${prop._id}`}
+              className={`hero-floating-price-pill glass hero-pill-pos-${idx + 1}`}
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <span className="floating-pill-price tabular">{formatCurrency(prop.rent)}</span>
+              <span className="floating-pill-city">{prop.city}</span>
+            </Link>
+          ))}
 
-            {/* Hero Foreground Copy & Actions */}
-            <div className="hero-foreground-content">
-              <div className="hero-eyebrow-pill">
-                <Sparkles size={14} aria-hidden="true" />
-                <span>Curated Luxury &amp; Rental Residences</span>
-              </div>
+          {/* Centered Glass Hero Panel (900px, radius 48px, opacity 0.42) */}
+          <div className="hero-glass-panel glass-hero">
+            <h1 className="hero-main-title">
+              Find your space.<br />
+              Feel at home.
+            </h1>
+            <p className="hero-main-subtitle">
+              Discover curated homes, apartments, and rooms for rent across Maharashtra.
+            </p>
+          </div>
 
-              <h1 className="hero-main-title">
-                Discover a Home That <span className="hero-champagne-accent">Defines Your Lifestyle.</span>
-              </h1>
-
-              <p className="hero-main-subtitle">
-                Explore exceptional homes, elegant apartments, and premium rental properties. Find a place that perfectly matches your lifestyle with RentoGo.
-              </p>
-
-              <div className="hero-cta-row">
-                <Link to="/properties" className="btn hero-btn-primary">
-                  Explore Properties <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link to="/add-property" className="btn hero-btn-glass">
-                  List Your Property
-                </Link>
-              </div>
-            </div>
-
-            {/* Floating Property Search Panel */}
-            <div className="hero-floating-search-dock">
-              <SearchPanel />
-            </div>
+          {/* Floating Search Panel Pill overlapping bottom of Hero (800px, 88px high, opacity 0.8) */}
+          <div className="hero-search-overlap-wrap">
+            <SearchPanel />
           </div>
         </div>
       </section>
 
-      {/* 2. BROWSE BY PROPERTY TYPE */}
-      <section className="home-section reveal-section">
+      {/* 2. LISTINGS (3 Horizontal Glass Cards per Row) */}
+      <section className="home-section">
         <div className="container">
           <div className="section-header-row">
             <div>
-              <span className="section-eyebrow">EXPLORE BY CATEGORY</span>
+              <span className="section-eyebrow">CURATED RENTALS</span>
+              <h2 className="section-heading">Featured Properties</h2>
+            </div>
+            <Link to="/properties" className="section-link-action">
+              View all <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          {loading ? (
+            <PropertyGridSkeleton count={3} />
+          ) : (
+            <div className="properties-grid-3">
+              {featuredProperties.map((property) => (
+                <PropertyCard key={property._id} property={property} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3. BROWSE BY PROPERTY TYPE */}
+      <section className="home-section">
+        <div className="container">
+          <div className="section-header-row">
+            <div>
+              <span className="section-eyebrow">CATEGORIES</span>
               <h2 className="section-heading">Browse by Property Type</h2>
             </div>
             <Link to="/properties" className="section-link-action">
-              All properties <ArrowRight size={15} />
+              Explore all <ArrowRight size={15} />
             </Link>
           </div>
 
@@ -214,7 +206,7 @@ export const Home = () => {
               <Link
                 key={cat.type}
                 to={`/properties?type=${cat.type}`}
-                className="category-card"
+                className="category-card glass"
               >
                 <div className="category-icon-bubble">{cat.icon}</div>
                 <div className="category-text-wrap">
@@ -227,33 +219,8 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 3. FEATURED PROPERTIES */}
-      <section className="home-section reveal-section">
-        <div className="container">
-          <div className="section-header-row">
-            <div>
-              <span className="section-eyebrow">HANDPICKED RENTALS</span>
-              <h2 className="section-heading">Featured Properties</h2>
-            </div>
-            <Link to="/properties" className="section-link-action">
-              View all <ArrowRight size={15} />
-            </Link>
-          </div>
-
-          {loading ? (
-            <PropertyGridSkeleton count={4} />
-          ) : (
-            <div className="properties-grid-4">
-              {featuredProperties.map((property) => (
-                <PropertyCard key={property._id} property={property} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* 4. POPULAR LOCATIONS */}
-      <section className="home-section reveal-section">
+      <section className="home-section">
         <div className="container">
           <div className="section-header-row">
             <div>
@@ -277,7 +244,7 @@ export const Home = () => {
                 <Link
                   key={loc.name}
                   to={`/properties?q=${encodeURIComponent(loc.query)}`}
-                  className="location-photo-card"
+                  className="location-photo-card glass"
                 >
                   <img
                     src={loc.imageUrl}
@@ -297,18 +264,18 @@ export const Home = () => {
       </section>
 
       {/* 5. WHY CHOOSE RENTOGO */}
-      <section className="home-section section-why-rentogo reveal-section">
+      <section className="home-section">
         <div className="container">
           <div className="section-header-row text-center-wrap">
             <div>
-              <span className="section-eyebrow">BUILT FOR MODERN RENTERS</span>
-              <h2 className="section-heading">Why Choose RentoGo?</h2>
+              <span className="section-eyebrow">BUILT FOR CLARITY</span>
+              <h2 className="section-heading">Why Choose Rentogo?</h2>
             </div>
           </div>
 
           <div className="why-grid-4">
             {whyChooseItems.map((item) => (
-              <div key={item.title} className="why-feature-card">
+              <div key={item.title} className="why-feature-card glass">
                 <div className="why-icon-circle">{item.icon}</div>
                 <h3 className="why-card-title">{item.title}</h3>
                 <p className="why-card-desc">{item.desc}</p>
@@ -319,7 +286,7 @@ export const Home = () => {
       </section>
 
       {/* 6. HOW IT WORKS */}
-      <section className="home-section section-how-it-works reveal-section">
+      <section className="home-section">
         <div className="container">
           <div className="section-header-row text-center-wrap">
             <div>
@@ -329,7 +296,7 @@ export const Home = () => {
           </div>
 
           <div className="how-it-works-steps-grid">
-            <div className="how-work-card">
+            <div className="how-work-card glass">
               <div className="step-number-circle">1</div>
               <h3 className="step-card-title">Search</h3>
               <p className="step-card-desc">
@@ -337,7 +304,7 @@ export const Home = () => {
               </p>
             </div>
 
-            <div className="how-work-card">
+            <div className="how-work-card glass">
               <div className="step-number-circle">2</div>
               <h3 className="step-card-title">Explore</h3>
               <p className="step-card-desc">
@@ -345,25 +312,25 @@ export const Home = () => {
               </p>
             </div>
 
-            <div className="how-work-card">
+            <div className="how-work-card glass">
               <div className="step-number-circle">3</div>
               <h3 className="step-card-title">Connect</h3>
               <p className="step-card-desc">
-                Access verified owner details, schedule in-person property visits, and send inquiries directly.
+                Access verified owner details, schedule in-person visits, and send inquiries directly.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. PROPERTY OWNER CTA BANNER */}
-      <section className="owner-banner-section reveal-section">
+      {/* 7. PROPERTY OWNER GLASS BANNER */}
+      <section className="owner-banner-section">
         <div className="container">
-          <div className="owner-banner-luxury-card">
+          <div className="owner-banner-glass-card glass-strong">
             <div className="owner-banner-photo-col">
               <img
                 src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80"
-                alt="Modern residential property exterior"
+                alt="Residential property exterior"
                 className="owner-banner-image"
                 loading="lazy"
               />
@@ -372,9 +339,9 @@ export const Home = () => {
               <span className="owner-banner-eyebrow">FOR OWNERS &amp; AGENTS</span>
               <h2 className="owner-banner-title">Are You a Property Owner?</h2>
               <p className="owner-banner-desc">
-                List your property on RentoGo and connect directly with verified renters looking for homes across Maharashtra.
+                List your property on Rentogo and connect directly with verified renters looking for homes across Maharashtra.
               </p>
-              <Link to="/add-property" className="btn btn-owner-white">
+              <Link to="/add-property" className="btn btn-primary owner-cta-pill">
                 List Your Property <ArrowRight size={16} />
               </Link>
             </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Navigation, MapPin, Building2, IndianRupee, BedDouble } from 'lucide-react';
+import { Search, Navigation } from 'lucide-react';
 import { useGeolocation } from '../hooks/useGeolocation.js';
 
 export const SearchPanel = ({ onSearch }) => {
@@ -56,103 +56,83 @@ export const SearchPanel = ({ onSearch }) => {
 
   return (
     <div className="search-panel-container">
-      <form onSubmit={handleSubmit} className="search-panel-bar" role="search" aria-label="Search rental properties">
+      <form onSubmit={handleSubmit} className="search-panel-bar glass-strong" role="search" aria-label="Search rental properties">
         {/* Field 1: Location */}
         <div className="search-bar-segment segment-location">
-          <div className="segment-input-icon-wrap">
-            <MapPin size={17} className="segment-search-icon" aria-hidden="true" />
-            <div className="segment-text-column">
-              <label htmlFor="sp-location" className="segment-label">Location</label>
-              <input
-                id="sp-location"
-                type="text"
-                placeholder="City, locality or neighborhood"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="segment-input"
-              />
-            </div>
-          </div>
+          <label htmlFor="sp-location" className="segment-label">Location</label>
+          <input
+            id="sp-location"
+            type="text"
+            placeholder="City or locality"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="segment-input"
+          />
         </div>
 
         <div className="segment-divider" aria-hidden="true" />
 
         {/* Field 2: Property Type */}
         <div className="search-bar-segment segment-type">
-          <div className="segment-input-icon-wrap">
-            <Building2 size={16} className="segment-search-icon" aria-hidden="true" />
-            <div className="segment-text-column">
-              <label htmlFor="sp-type" className="segment-label">Property Type</label>
-              <select
-                id="sp-type"
-                value={propertyType}
-                onChange={(e) => setPropertyType(e.target.value)}
-                className="segment-select"
-              >
-                <option value="">All Types</option>
-                <option value="apartment">Apartments</option>
-                <option value="flat">Flats</option>
-                <option value="house">Houses</option>
-                <option value="studio">Studios</option>
-                <option value="room">Rooms</option>
-              </select>
-            </div>
-          </div>
+          <label htmlFor="sp-type" className="segment-label">Type</label>
+          <select
+            id="sp-type"
+            value={propertyType}
+            onChange={(e) => setPropertyType(e.target.value)}
+            className="segment-select"
+          >
+            <option value="">Any type</option>
+            <option value="apartment">Apartments</option>
+            <option value="flat">Flats</option>
+            <option value="house">Houses</option>
+            <option value="studio">Studios</option>
+            <option value="room">Rooms</option>
+          </select>
         </div>
 
         <div className="segment-divider" aria-hidden="true" />
 
         {/* Field 3: Budget / Price Range */}
         <div className="search-bar-segment segment-rent">
-          <div className="segment-input-icon-wrap">
-            <IndianRupee size={16} className="segment-search-icon" aria-hidden="true" />
-            <div className="segment-text-column">
-              <label htmlFor="sp-rent" className="segment-label">Budget</label>
-              <select
-                id="sp-rent"
-                value={priceRange}
-                onChange={(e) => setPriceRange(e.target.value)}
-                className="segment-select"
-              >
-                <option value="">Any Budget</option>
-                <option value="under-15000">Under ₹15,000</option>
-                <option value="15000-30000">₹15,000 – ₹30,000</option>
-                <option value="30000-50000">₹30,000 – ₹50,000</option>
-                <option value="above-50000">Above ₹50,000</option>
-              </select>
-            </div>
-          </div>
+          <label htmlFor="sp-rent" className="segment-label">Budget</label>
+          <select
+            id="sp-rent"
+            value={priceRange}
+            onChange={(e) => setPriceRange(e.target.value)}
+            className="segment-select"
+          >
+            <option value="">Any budget</option>
+            <option value="under-15000">Under ₹15,000</option>
+            <option value="15000-30000">₹15k – ₹30k</option>
+            <option value="30000-50000">₹30k – ₹50k</option>
+            <option value="above-50000">₹50,000+</option>
+          </select>
         </div>
 
         <div className="segment-divider" aria-hidden="true" />
 
         {/* Field 4: Bedrooms */}
         <div className="search-bar-segment segment-bedrooms">
-          <div className="segment-input-icon-wrap">
-            <BedDouble size={16} className="segment-search-icon" aria-hidden="true" />
-            <div className="segment-text-column">
-              <label htmlFor="sp-bedrooms" className="segment-label">Bedrooms</label>
-              <select
-                id="sp-bedrooms"
-                value={bedrooms}
-                onChange={(e) => setBedrooms(e.target.value)}
-                className="segment-select"
-              >
-                <option value="">Any</option>
-                <option value="1">1 BHK</option>
-                <option value="2">2 BHK</option>
-                <option value="3">3 BHK</option>
-                <option value="4">4+ BHK</option>
-              </select>
-            </div>
-          </div>
+          <label htmlFor="sp-bedrooms" className="segment-label">Beds</label>
+          <select
+            id="sp-bedrooms"
+            value={bedrooms}
+            onChange={(e) => setBedrooms(e.target.value)}
+            className="segment-select"
+          >
+            <option value="">Any</option>
+            <option value="1">1 BHK</option>
+            <option value="2">2 BHK</option>
+            <option value="3">3 BHK</option>
+            <option value="4">4+ BHK</option>
+          </select>
         </div>
 
-        {/* Submit button */}
+        {/* Solid Burgundy Search button */}
         <div className="search-bar-submit">
           <button type="submit" className="btn btn-primary search-submit-button" aria-label="Search Properties">
             <Search size={16} aria-hidden="true" />
-            <span className="submit-text">Search Properties</span>
+            <span className="submit-text">Search</span>
           </button>
         </div>
       </form>

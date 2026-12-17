@@ -24,6 +24,21 @@ import NotFound from './pages/NotFound.jsx';
 export const App = () => {
   return (
     <div className="app-layout">
+      {/* Decorative Ivory + Champagne/Burgundy Orbs + Faint Map Road Lines */}
+      <div className="liquid-bg-canvas" aria-hidden="true">
+        <div className="liquid-orb liquid-orb-champagne-1" />
+        <div className="liquid-orb liquid-orb-burgundy-1" />
+        <div className="liquid-orb liquid-orb-champagne-2" />
+        <div className="liquid-orb liquid-orb-burgundy-2" />
+        <svg className="liquid-road-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <path d="M-80 180 C 260 120, 480 340, 820 260 S 1220 120, 1520 220" stroke="#FFFFFF" strokeWidth="2.2" fill="none" />
+          <path d="M-60 520 C 310 430, 560 660, 920 520 S 1280 420, 1520 560" stroke="#FFFFFF" strokeWidth="1.8" fill="none" />
+          <path d="M220 -40 C 280 260, 160 560, 320 940" stroke="#FFFFFF" strokeWidth="1.6" fill="none" />
+          <path d="M980 -40 C 900 280, 1080 540, 940 940" stroke="#FFFFFF" strokeWidth="2" fill="none" />
+          <path d="M560 -40 C 640 320, 520 620, 680 940" stroke="#FFFFFF" strokeWidth="1.2" fill="none" strokeDasharray="8 10" />
+        </svg>
+      </div>
+
       {/* Skip to Main Content Link for Keyboard and Screen Reader Accessibility */}
       <a href="#main-content" className="skip-to-content-link">
         Skip to main content

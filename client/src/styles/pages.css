@@ -2,7 +2,7 @@
    RENTOGO PROPERTY DETAIL REFERENCE DESIGN
    ========================================================================== */
 .property-detail-page-root {
-  background-color: var(--bg);
+  background-color: transparent;
   padding-bottom: 64px;
 }
 
@@ -245,8 +245,9 @@
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
   border-radius: var(--radius-input);
   font-size: 14px;
   font-weight: 500;
@@ -319,15 +320,17 @@
   color: var(--ink-2);
 }
 
-/* STICKY CONTACT CARD (Right Column) */
+/* STICKY CONTACT CARD (Right Column - 0.8 opaque glass for readable forms) */
 .sticky-contact-card {
   position: sticky;
-  top: 90px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  top: 104px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   padding: 28px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-shadow);
 }
 
 .contact-card-title {
@@ -383,24 +386,26 @@
 
 .btn-send-message {
   width: 100%;
-  background-color: var(--accent);
+  background-color: var(--burgundy-primary);
   color: #FFFFFF;
+  min-height: 44px;
   padding: 12px;
   font-size: 14.5px;
   font-weight: 600;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
   margin-top: 6px;
 }
 
 .btn-request-visit {
   width: 100%;
-  background-color: transparent;
+  background: rgba(255, 255, 255, 0.5);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
+  min-height: 44px;
   padding: 11px;
   font-size: 14.5px;
   font-weight: 600;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
   transition: all var(--duration-fast) var(--ease);
 }
 
@@ -1423,6 +1428,12 @@
 
 .audit-table-wrapper {
   overflow-x: auto;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
 }
 
 .audit-table {
@@ -1443,27 +1454,26 @@
   color: var(--text-primary);
 }
 
-/* Auth Page Styles (Luxury Burgundy & Champagne) */
+/* Auth Page Styles (Liquid Glass + Burgundy & Champagne) */
 .auth-page-root {
-  min-height: calc(100vh - 88px);
+  min-height: calc(100vh - 108px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 3rem 1.5rem;
-  background:
-    radial-gradient(circle at 12% 18%, rgba(217, 183, 126, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 88% 82%, rgba(101, 29, 50, 0.09) 0%, transparent 45%),
-    var(--bg);
+  background: transparent;
 }
 
 .auth-card {
   width: 100%;
   max-width: 490px;
   padding: 2.5rem;
-  background-color: var(--surface);
-  border: 1px solid rgba(217, 183, 126, 0.55);
-  border-radius: 22px;
-  box-shadow: var(--shadow-lg);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 32px;
+  box-shadow: var(--glass-shadow);
 }
 
 .auth-form .form-group input {
@@ -1513,13 +1523,14 @@
 }
 
 .role-btn {
+  min-height: 44px;
   padding: 0.6rem 0.4rem;
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
-  background-color: var(--bg-secondary);
+  background: rgba(255, 255, 255, 0.55);
   border: 1.5px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   transition: var(--transition);
 }
@@ -1555,10 +1566,11 @@
 }
 
 .demo-btn {
-  padding: 0.35rem 0.7rem;
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
   font-size: 0.78rem;
   font-weight: 600;
-  background-color: var(--surface-card);
+  background: var(--glass-bg-strong);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
   color: var(--primary);
@@ -1636,7 +1648,7 @@
    RENTOGO DASHBOARD REFERENCE DESIGN
    ========================================================================== */
 .dashboard-reference-page-root {
-  background-color: var(--bg);
+  background-color: transparent;
   padding: 40px 0 64px;
 }
 
@@ -1654,11 +1666,13 @@
 }
 
 .dashboard-sidebar-panel {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   padding: 24px 20px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--glass-shadow);
 }
 
 .sidebar-user-header {
@@ -1810,10 +1824,12 @@
 
 .dash-stat-card {
   padding: 24px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1845,11 +1861,13 @@
 }
 
 .dash-card-section {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   padding: 24px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--glass-shadow);
 }
 
 .dash-section-header-row {
@@ -2013,7 +2031,7 @@
    RENTOGO ADD PROPERTY WIZARD REFERENCE DESIGN
    ========================================================================== */
 .add-property-wizard-root {
-  background-color: var(--bg);
+  background-color: transparent;
   padding: 40px 0 72px;
 }
 
@@ -2031,11 +2049,13 @@
 }
 
 .wizard-stepper-sidebar {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   padding: 28px 24px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -2075,8 +2095,9 @@
 }
 
 .stepper-item.completed .step-num-badge {
-  background-color: #2D8A58;
-  color: #FFFFFF;
+  background-color: var(--burgundy-primary);
+  color: #D9B77E;
+  border: 1px solid #D9B77E;
 }
 
 .step-title-label {
@@ -2113,11 +2134,13 @@
 }
 
 .wizard-form-container {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
   padding: 36px 40px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--glass-shadow);
 }
 
 @media (max-width: 600px) {
@@ -2411,11 +2434,13 @@
 
 /* Inline Login-Required Unlock Section */
 .detail-unlock-section {
-  background-color: var(--surface);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--brand-border);
   border-radius: var(--radius-card);
   padding: 28px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-shadow);
 }
 
 .unlock-section-top {
@@ -2509,10 +2534,11 @@
 .unlock-btn-primary,
 .unlock-btn-secondary {
   min-width: 160px;
+  min-height: 44px;
   padding: 11px 22px;
   font-size: 14.5px;
   font-weight: 600;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2672,11 +2698,13 @@
   max-width: 480px;
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 32px;
   padding: 28px;
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--glass-shadow);
 }
 
 .auth-modal-close-btn {
@@ -2816,5 +2844,53 @@
   .auth-modal-two-col {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+/* More opaque (0.8) glass for admin forms, modals, and 404 */
+.admin-import-panel,
+.modal-box,
+.not-found-card,
+.dashboard-empty {
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sticky-contact-card,
+  .detail-unlock-section,
+  .amenity-icon-cell,
+  .dashboard-sidebar-panel,
+  .dash-stat-card,
+  .dash-card-section,
+  .wizard-stepper-sidebar,
+  .wizard-form-container,
+  .admin-import-panel,
+  .audit-table-wrapper,
+  .auth-card,
+  .auth-modal-card,
+  .modal-box,
+  .not-found-card,
+  .dashboard-empty {
+    background: var(--glass-fallback-strong);
+  }
+}
+
+@media (max-width: 900px) {
+  .sticky-contact-card,
+  .detail-unlock-section,
+  .dashboard-sidebar-panel,
+  .dash-card-section,
+  .wizard-stepper-sidebar,
+  .wizard-form-container,
+  .admin-import-panel,
+  .audit-table-wrapper,
+  .auth-card,
+  .auth-modal-card,
+  .modal-box,
+  .not-found-card {
+    backdrop-filter: var(--glass-blur-mobile);
+    -webkit-backdrop-filter: var(--glass-blur-mobile);
   }
 }

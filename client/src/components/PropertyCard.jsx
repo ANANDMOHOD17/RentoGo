@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Bed, Bath, Maximize2, Check, Clock, MapPin, ArrowUpRight } from 'lucide-react';
-import { formatCurrency, getPropertyTypeLabel } from '../utils/formatters.js';
+import { Heart, Bed, Bath, Maximize2, Check } from 'lucide-react';
+import { formatCurrency } from '../utils/formatters.js';
 import { useFavorites } from '../context/FavoritesContext.jsx';
 
 export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave }) => {
@@ -15,25 +15,21 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
 
   const isVerified =
     property.verification === 'verified' || property.status === 'approved' || property.featured;
-  const furnishingLabel = property.furnishing
-    ? property.furnishing.charAt(0).toUpperCase() + property.furnishing.slice(1)
-    : 'Furnished';
-  const propertyTypeLabel = getPropertyTypeLabel(property.propertyType);
 
   return (
     <article
       id={`property-card-${property._id}`}
-      className={`property-card-quiet card ${isSelected ? 'selected-card' : ''}`}
+      className={`property-card-liquid glass ${isSelected ? 'selected-card' : ''}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      {/* Image Container with Type/Verified Badges & Favorite Button */}
-      <div className="card-image-frame">
-        <Link to={`/properties/${property._id}`} tabIndex={-1} aria-hidden="true">
+      {/* Square Thumbnail Left */}
+      <div className="card-thumb-wrap">
+        <Link to={`/properties/${property._id}`} tabIndex={-1} aria-hidden="true" className="card-thumb-link">
           <img
             src={mainImage}
             alt={`Rental: ${property.title}`}
-            className="card-image"
+            className="card-thumb-img"
             loading="lazy"
             onError={(e) => {
               e.target.src =
@@ -42,104 +38,68 @@ export const PropertyCard = ({ property, isSelected, onMouseEnter, onMouseLeave 
           />
         </Link>
 
-        {/* Top-Left Badges */}
-        <div className="card-top-badges">
-          {property.propertyType && (
-            <span className="card-badge-type">{propertyTypeLabel}</span>
-          )}
-          {isVerified && (
-            <span className="card-badge-verified">
-              <Check size={11} strokeWidth={2.6} />
-              <span>Verified</span>
-            </span>
-          )}
-        </div>
-
-        {/* Favorite Heart */}
-        <button
-          type="button"
-          className={`card-heart-btn ${favorited ? 'favorited' : ''}`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleFavorite(property);
-          }}
-          aria-label={favorited ? 'Remove from favorites' : 'Save to favorites'}
-        >
-          <Heart
-            size={16}
-            fill={favorited ? '#DC2626' : 'none'}
-            stroke={favorited ? '#DC2626' : '#30252A'}
-            strokeWidth={1.8}
-          />
-        </button>
-
-        {property.commuteTimeMinutes && (
-          <div className="card-commute-tag">
-            <Clock size={11} aria-hidden="true" />
-            <span>{property.commuteTimeMinutes} min away</span>
-          </div>
+        {isVerified && (
+          <span className="card-verified-dot" title="Verified listing" aria-label="Verified">
+            <Check size={11} strokeWidth={2.8} />
+          </span>
         )}
       </div>
 
-      {/* Card Content */}
-      <div className="card-content">
-        {/* Rent & Furnishing Pill */}
-        <div className="card-rent-top-row">
-          <div className="card-rent-row">
-            <span className="card-rent tabular">{formatCurrency(property.rent)}</span>
-            <span className="card-period">/month</span>
+      {/* Content Right: Price (Playfair 22px), Title, City, Specs */}
+      <div className="card-liquid-body">
+        <div className="card-liquid-top-row">
+          <div className="card-liquid-price-wrap">
+            <span className="card-liquid-price tabular">{formatCurrency(property.rent)}</span>
+            <span className="card-liquid-period">/mo</span>
           </div>
-          <span className="pill-tag pill-tag-sky">{furnishingLabel}</span>
+
+          <button
+            type="button"
+            className={`card-heart-pill ${favorited ? 'favorited' : ''}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(property);
+            }}
+            aria-label={favorited ? 'Remove from favorites' : 'Save to favorites'}
+          >
+            <Heart
+              size={15}
+              fill={favorited ? '#9F1D1D' : 'none'}
+              stroke={favorited ? '#9F1D1D' : '#651D32'}
+              strokeWidth={1.9}
+            />
+          </button>
         </div>
 
-        {/* Title */}
-        <h3 className="card-title" title={property.title}>
+        <h3 className="card-liquid-title" title={property.title}>
           <Link to={`/properties/${property._id}`}>{property.title}</Link>
         </h3>
 
-        {/* Locality & City */}
-        <p className="card-location">
-          <MapPin size={13} className="card-location-icon" aria-hidden="true" />
-          <span>
-            {property.locality || 'Central Locality'}, {property.city}
-          </span>
+        <p className="card-liquid-city">
+          {property.locality ? `${property.locality}, ` : ''}
+          {property.city}
         </p>
 
-        {/* Specs with Icons */}
-        <div className="card-specs-icons-row tabular">
+        <div className="card-liquid-specs tabular">
           {property.bedrooms !== null && property.bedrooms !== undefined && (
-            <div className="spec-icon-item">
-              <Bed size={14} className="spec-icon" />
-              <span>
-                {property.bedrooms} {property.bedrooms === 1 ? 'Bed' : 'Beds'}
-              </span>
-            </div>
+            <span className="spec-icon-item">
+              <Bed size={13} className="spec-icon" aria-hidden="true" />
+              {property.bedrooms} bd
+            </span>
           )}
           {property.bathrooms !== null && property.bathrooms !== undefined && (
-            <div className="spec-icon-item">
-              <Bath size={14} className="spec-icon" />
-              <span>
-                {property.bathrooms} {property.bathrooms === 1 ? 'Bath' : 'Baths'}
-              </span>
-            </div>
+            <span className="spec-icon-item">
+              <Bath size={13} className="spec-icon" aria-hidden="true" />
+              {property.bathrooms} ba
+            </span>
           )}
           {property.area && (
-            <div className="spec-icon-item">
-              <Maximize2 size={13} className="spec-icon" />
-              <span>
-                {property.area} {property.areaUnit || 'sqft'}
-              </span>
-            </div>
+            <span className="spec-icon-item">
+              <Maximize2 size={12} className="spec-icon" aria-hidden="true" />
+              {property.area} {property.areaUnit || 'sqft'}
+            </span>
           )}
-        </div>
-
-        {/* Card Footer CTA */}
-        <div className="card-cta-footer">
-          <Link to={`/properties/${property._id}`} className="card-view-details-btn">
-            <span>View Details</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
         </div>
       </div>
     </article>

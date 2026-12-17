@@ -5,7 +5,7 @@
 /* Main Page Container */
 .favorites-page-root {
   min-height: calc(100vh - var(--header-height) - 200px);
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--ink);
   transition: background-color var(--duration-normal) var(--ease), color var(--duration-normal) var(--ease);
 }
@@ -89,10 +89,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background-color: var(--brand-soft);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--brand-border);
-  border-radius: 12px;
-  padding: 14px 16px;
+  box-shadow: var(--glass-shadow);
+  border-radius: 22px;
+  padding: 14px 18px;
   margin-bottom: 24px;
   color: var(--ink);
 }
@@ -168,15 +171,15 @@
 .favorites-chip {
   padding: 6px 14px;
   border-radius: var(--radius-chip);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
-  color: var(--ink-2);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--ink);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all var(--duration-fast) var(--ease);
-  min-height: 38px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -264,13 +267,16 @@
 
 .favorites-map-column {
   position: sticky;
-  top: calc(var(--header-height) + 16px);
-  height: calc(100vh - var(--header-height) - 48px);
-  min-height: 520px;
+  top: 108px;
+  height: calc(100vh - 140px);
+  min-height: 500px;
   border-radius: var(--radius-card);
   overflow: hidden;
-  border: 1px solid var(--line);
-  background-color: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
 }
 
 /* 5. Favorite Card Component */
@@ -278,9 +284,10 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
   transition: transform var(--duration-fast) var(--ease),
               box-shadow var(--duration-fast) var(--ease),
@@ -372,7 +379,7 @@
   bottom: 8px;
   left: 8px;
   right: 8px;
-  background-color: rgba(21, 37, 29, 0.88);
+  background-color: rgba(101, 29, 50, 0.88);
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
@@ -560,9 +567,12 @@
   margin: 40px auto 60px auto;
   text-align: center;
   padding: 64px 32px;
-  border-radius: var(--radius-card);
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -636,16 +646,19 @@
   color: var(--brand-hover);
 }
 
-/* 7. Undo Toast */
+/* 7. Undo Toast (Liquid Glass) */
 .undo-toast-root {
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--ink);
-  color: var(--surface);
-  border-radius: 12px;
-  box-shadow: var(--shadow-float);
+  background: rgba(101, 29, 50, 0.9);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(217, 183, 126, 0.55);
+  color: #FAF7F2;
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
   z-index: 1000;
   min-width: 320px;
@@ -718,7 +731,7 @@
 
 .undo-toast-progress {
   height: 3px;
-  background-color: var(--brand);
+  background-color: var(--champagne-accent);
   transition: width 50ms linear;
 }
 

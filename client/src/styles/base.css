@@ -1,6 +1,5 @@
 /* ==========================================================================
-   RENTOGO: "The Quiet Listing"
-   Base Styles & Typography (base.css)
+   RENTOGO: Liquid Glass System & Base Typography (base.css)
    ========================================================================== */
 
 *, *::before, *::after {
@@ -35,16 +34,159 @@ body {
   min-height: 100vh;
 }
 
-/* Typography Scale */
+.app-layout {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* --------------------------------------------------------------------------
+   DECORATIVE LIQUID GLASS BACKDROP (Orbs + Faint Map Road Lines)
+   -------------------------------------------------------------------------- */
+.liquid-bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.liquid-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.liquid-orb-champagne-1 {
+  width: 520px;
+  height: 520px;
+  top: -120px;
+  left: -110px;
+  background: var(--champagne-accent);
+  opacity: 0.42;
+}
+
+.liquid-orb-burgundy-1 {
+  width: 440px;
+  height: 440px;
+  top: 120px;
+  right: -130px;
+  background: var(--burgundy-secondary);
+  opacity: 0.28;
+}
+
+.liquid-orb-champagne-2 {
+  width: 380px;
+  height: 380px;
+  bottom: 8%;
+  left: 14%;
+  background: var(--champagne-accent);
+  opacity: 0.34;
+}
+
+.liquid-orb-burgundy-2 {
+  width: 320px;
+  height: 320px;
+  bottom: -80px;
+  right: 12%;
+  background: var(--burgundy-primary);
+  opacity: 0.22;
+}
+
+[data-theme='dark'] .liquid-orb-champagne-1,
+[data-theme='dark'] .liquid-orb-champagne-2 {
+  opacity: 0.16;
+}
+
+[data-theme='dark'] .liquid-orb-burgundy-1,
+[data-theme='dark'] .liquid-orb-burgundy-2 {
+  opacity: 0.42;
+}
+
+.liquid-road-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+}
+
+[data-theme='dark'] .liquid-road-svg {
+  opacity: 0.12;
+}
+
+/* --------------------------------------------------------------------------
+   REUSABLE LIQUID GLASS SURFACES & FALLBACKS
+   -------------------------------------------------------------------------- */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-hero {
+  background: var(--glass-bg-hero);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-hero {
+    background: var(--glass-fallback);
+  }
+  .glass-strong {
+    background: var(--glass-fallback-strong);
+  }
+}
+
+@media (max-width: 900px) {
+  .glass,
+  .glass-hero,
+  .glass-strong {
+    backdrop-filter: var(--glass-blur-mobile);
+    -webkit-backdrop-filter: var(--glass-blur-mobile);
+  }
+
+  /* Avoid blurring every card inside long scrollable lists on mobile */
+  .properties-grid-3 .glass,
+  .properties-results-grid .glass,
+  .favorites-list-column .glass,
+  .dash-properties-list .glass,
+  .admin-queue-list .glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--glass-fallback-strong);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TYPOGRAPHY SCALE
+   -------------------------------------------------------------------------- */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 700;
+  color: var(--brand);
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
 
-/* Tabular Numerals for Prices & Distances */
+/* Tabular Numerals */
 .tabular, .price-number, .spec-number, .distance-number {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -64,61 +206,52 @@ button {
   background: none;
 }
 
-/* Accessible Champagne Focus Ring */
+/* Accessible Focus Ring */
 :focus-visible {
   outline: 2px solid var(--champagne-accent);
   outline-offset: 2px;
 }
 
-/* Smooth page enter & scroll reveal animations */
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Skip to content */
+.skip-to-content-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  padding: 10px 18px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
 }
 
-.main-content {
-  flex: 1;
-  animation: pageFadeIn 320ms var(--ease) both;
-}
-
-.reveal-section {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
-}
-
-.reveal-section.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.skip-to-content-link:focus {
+  left: 16px;
+  top: 16px;
 }
 
 /* Standard Inputs & Selects */
 input, select, textarea {
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: 15px;
   color: var(--ink);
-  background-color: var(--surface);
+  background: var(--glass-bg-strong);
   border: 1px solid var(--line);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
-  min-height: 44px; /* 44px touch target */
-  transition: border-color var(--duration-fast) var(--ease);
+  min-height: 44px;
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(217, 183, 126, 0.25);
 }
 
 input::placeholder, textarea::placeholder {
   color: var(--ink-2);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 /* Container */
@@ -135,67 +268,131 @@ input::placeholder, textarea::placeholder {
   }
 }
 
-/* Buttons (Burgundy & Champagne Luxury System) */
+.main-content {
+  flex: 1;
+}
+
+/* Buttons (Fully Round Pills, >= 44px touch targets) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
   font-weight: 600;
-  padding: 10px 18px;
+  padding: 10px 20px;
   min-height: 44px;
-  border-radius: var(--radius-input);
-  transition: all var(--duration-fast) var(--ease);
+  border-radius: var(--radius-pill);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
   white-space: nowrap;
 }
 
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
 .btn-primary {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
+  background-color: var(--burgundy-primary);
+  color: #FFFFFF;
+  border: 1px solid var(--burgundy-primary);
+  box-shadow: 0 8px 20px rgba(101, 29, 50, 0.22);
 }
 
-.btn-primary:hover {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--burgundy-secondary);
+  border-color: var(--burgundy-secondary);
 }
 
-.btn-outline {
-  background-color: transparent;
+[data-theme='dark'] .btn-primary {
+  background-color: var(--champagne-accent);
+  color: #30252A;
+  border-color: var(--champagne-accent);
+}
+
+[data-theme='dark'] .btn-primary:hover:not(:disabled) {
+  background-color: #E6CA9A;
+  border-color: #E6CA9A;
+}
+
+.btn-outline,
+.btn-secondary {
+  background: var(--glass-bg);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
 }
 
-.btn-outline:hover {
-  border-color: var(--ink);
-  background-color: var(--surface-2);
+.btn-outline:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--champagne-accent);
+  background: var(--glass-bg-strong);
 }
 
 .btn-text {
   background-color: transparent;
   color: var(--ink);
-  padding: 8px 12px;
-  min-height: 38px;
+  padding: 8px 14px;
+  min-height: 44px;
 }
 
 .btn-text:hover {
-  color: var(--accent);
+  color: var(--brand);
 }
 
 .btn-sm {
   padding: 6px 14px;
   font-size: 13px;
-  min-height: 36px;
-  border-radius: 8px;
+  min-height: 40px;
 }
 
-/* Hairline Cards */
+/* Glass Cards */
 .card {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-card);
-  transition: border-color var(--duration-fast) var(--ease);
+  box-shadow: var(--glass-shadow);
+  transition: transform var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    background: var(--glass-fallback);
+  }
+}
+
+/* Shimmer Loading Skeletons */
+@keyframes glassShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(217, 183, 126, 0.14) 25%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(217, 183, 126, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: glassShimmer 1.5s infinite linear;
+  border-radius: 14px;
+}
+
+[data-theme='dark'] .skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(217, 183, 126, 0.10) 25%,
+    rgba(217, 183, 126, 0.22) 50%,
+    rgba(217, 183, 126, 0.10) 75%
+  );
+  background-size: 200% 100%;
 }
 
 /* Motion Preferences */
