@@ -885,7 +885,10 @@
   font-size: clamp(19px, 2vw, 22px);
   font-weight: 700;
   color: var(--brand);
-  line-height: 1.1;
+  line-height: 1.25;
+  padding-block: 1px;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;

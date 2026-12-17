@@ -92,6 +92,9 @@
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
   color: var(--brand);
 }
 

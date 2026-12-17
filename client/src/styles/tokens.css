@@ -54,10 +54,10 @@
   --footer-ink: #FAF7F2;
   --footer-muted: #EFE4D8;
 
-  /* Typography */
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  /* Typography ('Noto Sans' covers only U+20B9 Rupee symbol via subsetting; Playfair Display renders all headings & numerals) */
+  --font-serif: 'Noto Sans', 'Playfair Display', 'Inter', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Noto Sans', 'Playfair Display', 'Inter', Georgia, 'Times New Roman', serif;
 
   /* Spatial Scale */
   --space-1: 4px;

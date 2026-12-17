@@ -184,13 +184,15 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--brand);
   line-height: 1.15;
   letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
 }
 
 /* Tabular Numerals */
 .tabular, .price-number, .spec-number, .distance-number {
   font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
   font-weight: 600;
 }
 
